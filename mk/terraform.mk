@@ -1,14 +1,18 @@
 # Terraform for the on-premise reference (terraform/README.md).
-# Included from the Makefile: `include terraform.mk`.
+# Included from the Makefile: `include mk/terraform.mk`.
 
 TESTBED          ?= ../dep-dlm-testbed
 ONPREM_NAMESPACE ?= dep-dlm-staging
+# Smoke subset of the testbed's E2E: one transfer per storage type and the
+# rule deletion through the reaper (the full suite runs in the testbed;
+# PYTEST_K= runs everything).
+PYTEST_K ?= test_xrd3_to_xrd4 or test_teapot1_to_teapot2 or test_rule_deletion_via_judge_cleaner_and_reaper
 ONPREM_E2E = $(MAKE) -C $(TESTBED) GITOPS_ENV=staging TF_ENV=onprem \
 	TF_DIR=$(abspath terraform/environments/onprem/infra) K8S_NAMESPACE=$(ONPREM_NAMESPACE) \
 	SCOPE_PROFILE=$(SCOPE_PROFILE) TOKEN_MODE=$(TOKEN_MODE) DAEMON_MODE=daemons \
 	OIDC_GRANT_TYPE=client_credentials OIDC_TOKEN_URL=$(OIDC_TOKEN_URL) \
 	OIDC_ISSUER=$(OIDC_ISSUER) OIDC_CLIENT_ID=$(OIDC_CLIENT_ID) \
-	OIDC_EXPECTED_SCOPE="$(OIDC_EXPECTED_SCOPE)"
+	OIDC_EXPECTED_SCOPE="$(OIDC_EXPECTED_SCOPE)" PYTEST_K="$(PYTEST_K)"
 OIDC_IDENTITY_EMAIL ?= marvin.gajek@cern.ch
 
 VAULT_SAN := $(or $(VAULT_SAN),10.40.0.10)
