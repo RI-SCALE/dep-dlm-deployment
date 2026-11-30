@@ -77,6 +77,9 @@ env:
   SCOPE_PROFILE: ${{ inputs.scope_profile }}
   TOKEN_MODE: ${{ inputs.token_mode }}
   OIDC_CLIENT_SECRET: ${{ inputs.scope_profile == 'ls-aai-dev' && secrets.LS_AAI_DEV_OIDC_CLIENT_SECRET || secrets.EGI_DEV_OIDC_CLIENT_SECRET }}
+  # The testbed's init registers the usage reporter's identity; on egi-dev it is
+  # its own client (ls-aai-dev reuses the Rucio client and OIDC_CLIENT_SECRET).
+  REPORTER_RUCIO_CLIENT_SECRET: ${{ inputs.scope_profile == 'egi-dev' && secrets.EGI_DEV_REPORTER_CLIENT_SECRET || '' }}
   ENV_PATH: reference-onprem/staging
   NS: dep-dlm-staging
   INFRA: terraform -chdir=terraform/environments/onprem/infra
