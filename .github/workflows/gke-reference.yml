@@ -1,7 +1,7 @@
 name: GKE reference
 
 # Same jobs as the on-premise reference, for environments/reference/staging:
-#   terraform  infra apply (or reconcile) from the testbed's modules
+#   terraform  infra apply (or reconcile) from the testbed's modules (pinned in main.tf)
 #   gitops     Argo CD bootstrap, wait for sync/OPA/Gateway, Rucio /ping
 #   e2e        pods reload the config, the testbed's E2E (smoke subset)
 #   destroy    tear everything down (alone: destroy only)
@@ -22,7 +22,7 @@ on:
         type: choice
         options: [unmanaged, managed]
         default: unmanaged
-      testbed_ref: { description: "dep-dlm-testbed ref (Terraform modules, certs, E2E suite)", default: main }
+      testbed_ref: { description: "dep-dlm-testbed ref (certs, E2E suite)", default: main }
       gcp_project_id: { description: "GCP project (testbed bootstrap output project_ids.staging)", default: dep-dlm-staging-e52e0d90 }
       gcp_region: { description: "GCP region", default: europe-west3 }
       tf_state_bucket: { description: "Terraform state bucket (prefix gke)", default: dep-dlm-tfstate-staging-dep-dlm-staging-e52e0d90 }
@@ -99,7 +99,7 @@ jobs:
         run: make gke-certs
       - &init
         name: Terraform init
-        run: make tf-init
+        run: make gke-init
 
       - name: Plan & apply
         run: |

@@ -19,7 +19,7 @@ repository, or how else do both reference environments get validated here?
 
 No shared modules repository. Each reference environment here has its own
 Terraform environment (`terraform/environments/<name>/`) built from the
-testbed's modules, referenced as git sources pinned to a testbed release tag,
+testbed's modules, referenced as git sources pinned to a testbed commit,
 and one workflow with the same structure (terraform, gitops, e2e, destroy).
 `reference/staging` gets its own state prefix and cluster, independent of the
 testbed's staging.

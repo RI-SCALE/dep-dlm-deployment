@@ -13,6 +13,13 @@ GKE_E2E = $(call testbed_e2e,staging,terraform/environments/gke)
 gke-certs: ## Testbed certs for the GKE reference (validation storage SAN: its hostname)
 	VALSTORAGE_EXTERNAL_SAN=$(GKE_VALSTORAGE_HOST) $(MAKE) -C $(TESTBED) certs
 
+.PHONY: gke-init
+gke-init: ## Init the GKE root and link the testbed certs into the downloaded secrets module
+	$(MAKE) tf-init TF_ENV=gke
+	@# modules/secrets reads ../../../../certs of its own copy, where generated certs are missing
+	rm -rf terraform/environments/gke/.terraform/modules/secrets/certs
+	ln -s $(abspath $(CERTS_DIR)) terraform/environments/gke/.terraform/modules/secrets/certs
+
 .PHONY: gke-kubeconfig
 gke-kubeconfig: ## Fetch the GKE reference's kubeconfig (.kube/config-gke)
 	@mkdir -p $(KUBE_DIR)

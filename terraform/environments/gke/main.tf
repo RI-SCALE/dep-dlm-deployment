@@ -1,7 +1,7 @@
 # GKE reference (environments/reference/staging): the testbed's staging root,
-# built from the testbed's modules in the sibling checkout (../dep-dlm-testbed
-# at the promoted tag; testbed_ref in CI). Own VPC and dep-dlm-reference-*
-# names, so it runs beside the testbed's staging in the same project.
+# built from the testbed's modules pinned by commit (as the on-premise root).
+# Own VPC and dep-dlm-reference-* names, so it runs beside the testbed's
+# staging in the same project. Bump the ref with each promoted testbed tag.
 
 terraform {
   required_version = ">= 1.7"
@@ -30,13 +30,15 @@ provider "google" {
 locals {
   name_prefix = "dep-dlm-${var.environment}"
   zone        = "${var.region}-b"
-  testbed     = abspath("${path.root}/../../../../dep-dlm-testbed")
+  # Terraform downloads the whole testbed repo for a //subdir source; the
+  # validation storage module reads repo files from that copy (as onprem/infra).
+  testbed = abspath("${path.root}/.terraform/modules/validation_storage")
 }
 
 # Own VPC, subnet, secondary ranges and private services access: a second
 # GKE cluster cannot share the testbed's staging ranges.
 module "networking" {
-  source = "../../../../dep-dlm-testbed/deploy/terraform/modules/networking"
+  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/networking?ref=65d026189fb6c2475a44d751b03d54821e2dffa3"
 
   project_id  = var.project_id
   region      = var.region
@@ -44,7 +46,7 @@ module "networking" {
 }
 
 module "kubernetes" {
-  source = "../../../../dep-dlm-testbed/deploy/terraform/modules/kubernetes"
+  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/kubernetes?ref=65d026189fb6c2475a44d751b03d54821e2dffa3"
 
   project_id          = var.project_id
   zone                = local.zone
@@ -57,7 +59,7 @@ module "kubernetes" {
 }
 
 module "rucio_database" {
-  source = "../../../../dep-dlm-testbed/deploy/terraform/modules/database-postgres"
+  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/database-postgres?ref=65d026189fb6c2475a44d751b03d54821e2dffa3"
 
   project_id          = var.project_id
   region              = var.region
@@ -68,7 +70,7 @@ module "rucio_database" {
 }
 
 module "fts_database" {
-  source = "../../../../dep-dlm-testbed/deploy/terraform/modules/database-mysql"
+  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/database-mysql?ref=65d026189fb6c2475a44d751b03d54821e2dffa3"
 
   project_id          = var.project_id
   region              = var.region
@@ -79,7 +81,7 @@ module "fts_database" {
 }
 
 module "secrets" {
-  source = "../../../../dep-dlm-testbed/deploy/terraform/modules/secrets"
+  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/secrets?ref=65d026189fb6c2475a44d751b03d54821e2dffa3"
 
   project_id                = var.project_id
   name_prefix               = local.name_prefix
@@ -116,7 +118,7 @@ resource "google_dns_managed_zone" "internal" {
 }
 
 module "validation_storage" {
-  source = "../../../../dep-dlm-testbed/deploy/terraform/modules/validation-storage"
+  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/validation-storage?ref=65d026189fb6c2475a44d751b03d54821e2dffa3"
 
   project_id            = var.project_id
   region                = var.region

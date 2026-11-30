@@ -2,7 +2,7 @@
 
 Infrastructure for `environments/reference/staging`: the testbed's staging
 root (GKE, Cloud SQL, Secret Manager, validation storage), built from the
-testbed's modules in `../dep-dlm-testbed` at the promoted tag. Own VPC and
+testbed's modules pinned by commit in `main.tf`. Own VPC and
 `dep-dlm-reference-*` names, beside the testbed's staging in the same project
 ([ADR-002](../../../docs/adrs/adr-002-infrastructure-modules-stay-in-the-testbed.md)).
 
@@ -34,18 +34,18 @@ Gateway address name into `environments/reference/staging/` (`env.yaml`,
 
 | Name | Version |
 | ---- | ------- |
-| <a name="provider_google"></a> [google](#provider\_google) | ~> 5.0 |
+| <a name="provider_google"></a> [google](#provider\_google) | 5.45.2 |
 
 ## Modules
 
 | Name | Source | Version |
 | ---- | ------ | ------- |
-| <a name="module_fts_database"></a> [fts\_database](#module\_fts\_database) | ../../../../dep-dlm-testbed/deploy/terraform/modules/database-mysql | n/a |
-| <a name="module_kubernetes"></a> [kubernetes](#module\_kubernetes) | ../../../../dep-dlm-testbed/deploy/terraform/modules/kubernetes | n/a |
-| <a name="module_networking"></a> [networking](#module\_networking) | ../../../../dep-dlm-testbed/deploy/terraform/modules/networking | n/a |
-| <a name="module_rucio_database"></a> [rucio\_database](#module\_rucio\_database) | ../../../../dep-dlm-testbed/deploy/terraform/modules/database-postgres | n/a |
-| <a name="module_secrets"></a> [secrets](#module\_secrets) | ../../../../dep-dlm-testbed/deploy/terraform/modules/secrets | n/a |
-| <a name="module_validation_storage"></a> [validation\_storage](#module\_validation\_storage) | ../../../../dep-dlm-testbed/deploy/terraform/modules/validation-storage | n/a |
+| <a name="module_fts_database"></a> [fts\_database](#module\_fts\_database) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/database-mysql | 65d026189fb6c2475a44d751b03d54821e2dffa3 |
+| <a name="module_kubernetes"></a> [kubernetes](#module\_kubernetes) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/kubernetes | 65d026189fb6c2475a44d751b03d54821e2dffa3 |
+| <a name="module_networking"></a> [networking](#module\_networking) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/networking | 65d026189fb6c2475a44d751b03d54821e2dffa3 |
+| <a name="module_rucio_database"></a> [rucio\_database](#module\_rucio\_database) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/database-postgres | 65d026189fb6c2475a44d751b03d54821e2dffa3 |
+| <a name="module_secrets"></a> [secrets](#module\_secrets) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/secrets | 65d026189fb6c2475a44d751b03d54821e2dffa3 |
+| <a name="module_validation_storage"></a> [validation\_storage](#module\_validation\_storage) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/validation-storage | 65d026189fb6c2475a44d751b03d54821e2dffa3 |
 
 ## Resources
 
