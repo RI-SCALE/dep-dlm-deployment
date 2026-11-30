@@ -7,7 +7,7 @@ TESTBED ?= ../dep-dlm-testbed
 
 .PHONY: help
 help: ## Show targets
-	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / { printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
+	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z0-9_-]+:.*?## / { printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
 .PHONY: sync
 sync: ## Copy deployed files from a validated testbed checkout, pin its charts (TESTBED=path [RUCIO_REF=sha])
@@ -52,4 +52,7 @@ opa-ingest: ## Push the chart's OPA policy and data into the running OPA (ENV=<r
 diagrams: ## Render docs/diagrams/*.py to docs/diagrams/generated/
 	cd docs/diagrams && mkdir -p generated && for f in *.py; do python3 "$$f"; done
 
+include mk/config.mk
 include mk/terraform.mk
+include mk/onprem.mk
+include mk/gke.mk

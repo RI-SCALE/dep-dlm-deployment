@@ -1,0 +1,4 @@
+# Normally not needed: `make tf-plan TF_ENV=gke` sets every TF_VAR_* from the
+# environment (GCP_PROJECT_ID, GCP_REGION) and the SCOPE_PROFILE defaults.
+project_id = "dep-dlm-staging-<suffix>"
+region     = "europe-west3"

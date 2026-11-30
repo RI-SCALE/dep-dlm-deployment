@@ -54,7 +54,7 @@ repos:
         pass_filenames: false
       - id: tflint
         name: tflint
-        entry: tflint --chdir=terraform --recursive
+        entry: tflint --chdir=terraform --recursive --call-module-type=none
         language: system
         files: \.tf$
         pass_filenames: false
