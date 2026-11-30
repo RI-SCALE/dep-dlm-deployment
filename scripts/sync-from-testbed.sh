@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # Copy the files the chart deploys (and the secret templates/IdP profiles
 # terraform/modules/vault-config renders) from a validated dep-dlm-testbed
-# commit, and pin the testbed subcharts (fts, opa, observability) to it.
+# commit or tag. fts, opa and observability come from dep-dlm-helm-charts
+# (OCI, versions in Chart.yaml); only the rucio fork is pinned by commit.
 #
 #   scripts/sync-from-testbed.sh <sha|tag|branch>      # fetched from GitHub
 #   scripts/sync-from-testbed.sh ../dep-dlm-testbed    # or a local checkout
 #   RUCIO_REF=<sha|tag|branch> scripts/sync-from-testbed.sh <...>   # also bump the rucio fork
 #
-# Refs are always pinned as full commit SHAs. Paths keep the testbed's layout,
-# so the ConfigMap keys stay identical to the testbed's.
-# Then: make deps, make lint, review `git diff`, update PROMOTION.md.
+# The rucio fork ref is always pinned as a full commit SHA. Paths keep the
+# testbed's layout, so the ConfigMap keys stay identical to the testbed's.
+# Then: make deps (if RUCIO_REF changed), make lint, review `git diff`,
+# update PROMOTION.md.
 set -euo pipefail
 
 TESTBED_URL="https://github.com/RI-SCALE/dep-dlm-testbed.git"
@@ -73,8 +75,6 @@ if [[ -d "$VAULT_CONFIG" ]]; then
   done
 fi
 
-sed -i.bak -E "s#(dep-dlm-testbed(\.git)?@[^?\"]+\?ref=)[^\"]+#\1${SHA}#" "$CHART_YAML"
-
 if [[ -n "${RUCIO_REF:-}" ]]; then
   # Resolve tags/branches to the commit they point at now.
   if [[ "$RUCIO_REF" =~ ^[0-9a-f]{40}$ ]]; then
@@ -84,9 +84,9 @@ if [[ -n "${RUCIO_REF:-}" ]]; then
     [[ -n "$RUCIO_SHA" ]] || { echo "Cannot resolve RUCIO_REF='${RUCIO_REF}' in ${RUCIO_URL}" >&2; exit 1; }
   fi
   sed -i.bak -E "s#(helm-charts(\.git)?@[^?\"]+\?ref=)[^\"]+#\1${RUCIO_SHA}#" "$CHART_YAML"
+  rm -f "${CHART_YAML}.bak"
   echo "==> rucio chart refs pinned to ${RUCIO_SHA:0:7}"
 fi
-rm -f "${CHART_YAML}.bak"
 
-echo "==> files/ synced from dep-dlm-testbed ${SHA:0:7}; testbed chart refs pinned to it"
-echo "Next: make deps && make lint, review 'git diff', record ${SHA} in PROMOTION.md"
+echo "==> files/ synced from dep-dlm-testbed ${SHA:0:7}"
+echo "Next: make lint (make deps first if RUCIO_REF changed), review 'git diff', record ${SHA} in PROMOTION.md"
