@@ -1,8 +1,8 @@
 # dep-dlm-deployment
 
 GitOps deployment of the DEP DLM data orchestration layer (Rucio server and
-daemons, FTS, OPA, usage reporter) for RI-SCALE partners. Each RI runs its own instance, with
-its own cluster, secrets store and upgrade pace.
+daemons, FTS, OPA, usage reporter) for RI-SCALE partners. Each RI runs its own
+instance, with its own cluster, secrets store and upgrade pace.
 
 Developed within RI-SCALE WP2 (DEP data lifecycle management).
 
@@ -46,16 +46,18 @@ flowchart LR
 | `charts/dep-dlm/files/` | Patches, scripts and OPA policies copied from the testbed by `make sync`, in the testbed's layout |
 | `environments/<ri>/<stage>/` | `env.yaml` (namespace, pinned `baseRevision`, ESO) and `values.yaml` (overrides only) |
 | `argocd/` | `root.yaml.tmpl` (External Secrets + ApplicationSet per environment), `traefik.yaml.tmpl` (on premise) |
-| `terraform/`, `terraform.mk` | On-premise reference: GCE VM with kubeadm, host databases and Vault |
-| `.github/workflows/` | On-premise reference E2E (terraform, gitops, e2e, destroy); static checks; release on `v*` tags |
+| `terraform/` | Reference infrastructure: `environments/onprem` (GCE VM with kubeadm, host databases and Vault) and `environments/gke` (GKE, Cloud SQL, Secret Manager, from the testbed's modules) |
+| `mk/` | Make includes: `config.mk` (IdP profiles, E2E), `terraform.mk`, `onprem.mk`, `gke.mk` |
+| `.github/workflows/` | Reference E2E, on-premise and GKE (terraform, gitops, e2e, destroy); static checks; release on `v*` tags |
 | `scripts/` | `bootstrap.sh`, `sync-from-testbed.sh` |
 | `docs/` | [Single-node install, configuration, upgrades](docs/single-node.md); deployment diagrams (`make diagrams`) |
 | `.devcontainer/` | kubectl, Helm with helm-git, yq, gcloud, Terraform, graphviz |
 
 `<ri>` is `eiscat`, `enes`, `euro-bioimaging`, `bbmri`, `reference` or
 `reference-onprem`; `<stage>` is `staging` or `production`. Environments are
-added when there is something real to deploy. `reference/staging` runs on the
-testbed's GCP infrastructure, `reference-onprem/staging` on one GCE VM.
+added when there is something real to deploy. `reference/staging` runs on its
+own GKE cluster in the testbed's staging project (`terraform/environments/gke`),
+`reference-onprem/staging` on one GCE VM (`terraform/environments/onprem`).
 
 ## Secrets stores
 
@@ -181,7 +183,8 @@ versions in `Chart.yaml` and image tags in `values.yaml` are set to the
 releases that tag was tested with. The reference environments
 (`reference/staging`, `reference-onprem/staging`) always track `main`, so
 the E2E validates main before it is tagged; RI environments pin
-`baseRevision` to a release tag.
+`baseRevision` to a release tag. A release needs the on-premise E2E; the GKE
+reference workflow is optional, run when a partner plans to deploy on GCP.
 
 ```mermaid
 flowchart LR
