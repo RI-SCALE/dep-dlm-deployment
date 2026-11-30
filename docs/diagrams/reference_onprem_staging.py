@@ -1,13 +1,15 @@
 """
-DEP DLM GitOps Deployment View — reference-onprem/staging (single-node reference)
+DEP DLM Deployment View — reference-onprem/staging (single-node reference)
 
 A partner-style site simulated on one GCE VM: kubeadm (Flannel, local-path)
-runs Rucio, FTS and OPA; PostgreSQL, MySQL and Vault run on the same host,
-outside Kubernetes. External Secrets reads Vault through Kubernetes auth.
-Traefik (DaemonSet, hostPort 80) implements the Gateway API for rucio.*;
-FTS is reached in-cluster. Admin access (SSH, kube-apiserver, Vault) only
-through IAP. The validation storage VM and its private DNS zone come from
-the testbed's Terraform module.
+runs Rucio, FTS, OPA and the usage reporter; PostgreSQL, MySQL and Vault run
+on the same host, outside Kubernetes. External Secrets reads Vault through
+Kubernetes auth. Traefik (DaemonSet, hostPort 80) implements the Gateway API
+for rucio.*; FTS is reached in-cluster. The usage reporter (daily CronJob)
+reads transfer history from Rucio and reports it to ARGO accounting (dry-run
+in the testbed). Admin access (SSH, kube-apiserver, Vault) only through IAP.
+The validation storage VM and its private DNS zone come from the testbed's
+Terraform module.
 
 Edges carry no labels (Graphviz misplaces edge labels):
   solid = request/control, dashed = config (GitOps, secrets, certs, policy, DNS),
@@ -20,7 +22,7 @@ from diagrams import Diagram, Cluster, Edge
 from diagrams.gcp.compute import ComputeEngine
 from diagrams.gcp.network import DNS
 from diagrams.gcp.security import SecretManager, IAP
-from diagrams.k8s.compute import Deployment
+from diagrams.k8s.compute import Cronjob, Deployment
 from diagrams.k8s.network import Ingress
 from diagrams.onprem.database import PostgreSQL, MySQL
 from diagrams.onprem.security import Vault
@@ -53,10 +55,13 @@ with Diagram(
 ):
     users = Users("Clients\n(rucio.*)")
     admin = Users("Operators / CI")
-    idp_ext = Firewall("External AAI\n(EGI / LS AAI)")
-    policies = Document("ODRL policy\nrepository (WP4)")
-    source_rses = Storage("Source RSEs")
-    dest_rses = Storage("Destination RSEs")
+
+    with Cluster("External services"):
+        idp_ext = Firewall("External AAI\n(EGI / LS AAI)")
+        argo = Firewall("ARGO usage\naccounting\n(dry-run in testbed)")
+        policies = Document("ODRL policy\nrepository (WP4)")
+        source_rses = Storage("Source RSEs")
+        dest_rses = Storage("Destination RSEs")
 
     with Cluster("GCP project (testbed staging): own VPC dep-dlm-onprem"):
         iap = IAP("IAP\n(SSH, :6443, :8200)")
@@ -79,6 +84,7 @@ with Diagram(
                     rucio_daemons = Deployment("Rucio Daemons")
                     fts = Deployment("FTS3")
                     opa = Deployment("OPA")
+                    usage_reporter = Cronjob("Usage Reporter\n(daily)")
 
         with Cluster(
             "GCE VM: dep-dlm-onprem-validation-storage", graph_attr=cluster_attr
@@ -100,6 +106,10 @@ with Diagram(
     rucio_server >> opa
     rucio_daemons >> fts
     fts >> my
+
+    # Usage reporting (its token comes from the same AAI as rucio_server's)
+    usage_reporter >> rucio_server
+    usage_reporter >> argo
 
     # Transfers
     fts >> valstorage
