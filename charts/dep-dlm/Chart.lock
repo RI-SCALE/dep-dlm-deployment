@@ -1,9 +1,9 @@
 dependencies:
 - name: rucio-server
-  repository: git+https://github.com/mgajek-cern/helm-charts.git@charts/rucio-server?ref=e69bb891a7045d64ec0fb72198ce7e502fed83a3
+  repository: git+https://github.com/RI-SCALE/rucio-helm-charts.git@charts/rucio-server?ref=e69bb891a7045d64ec0fb72198ce7e502fed83a3
   version: 41.2.1
 - name: rucio-daemons
-  repository: git+https://github.com/mgajek-cern/helm-charts.git@charts/rucio-daemons?ref=e69bb891a7045d64ec0fb72198ce7e502fed83a3
+  repository: git+https://github.com/RI-SCALE/rucio-helm-charts.git@charts/rucio-daemons?ref=e69bb891a7045d64ec0fb72198ce7e502fed83a3
   version: 41.2.1
 - name: fts
   repository: oci://ghcr.io/ri-scale/charts/dep-dlm
@@ -17,5 +17,5 @@ dependencies:
 - name: dep-dlm-usage-reporter
   repository: oci://ghcr.io/ri-scale/charts
   version: 0.4.1
-digest: sha256:9f7e3b4da026fcdad9c2985c61276566e7a9b4e68e666342bab11449c18156b5
-generated: "2026-11-30T10:12:55.129911+01:00"
+digest: sha256:f3ca4fe374b375a9c44bb08e2e903cef8bf4284cabc1b2593b959ac8f457aea6
+generated: "2026-11-30T10:46:09.681673261Z"

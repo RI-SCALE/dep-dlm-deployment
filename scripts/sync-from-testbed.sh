@@ -15,7 +15,7 @@
 set -euo pipefail
 
 TESTBED_URL="https://github.com/RI-SCALE/dep-dlm-testbed.git"
-RUCIO_URL="https://github.com/mgajek-cern/helm-charts.git"
+RUCIO_URL="https://github.com/RI-SCALE/rucio-helm-charts.git"
 
 SRC="${1:?usage: sync-from-testbed.sh <testbed commit|tag|branch, or path to a checkout>}"
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

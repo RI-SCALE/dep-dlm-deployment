@@ -1,7 +1,7 @@
 # dep-dlm-deployment
 
 GitOps deployment of the DEP DLM data orchestration layer (Rucio server and
-daemons, FTS, OPA) for RI-SCALE partners. Each RI runs its own instance, with
+daemons, FTS, OPA, usage reporter) for RI-SCALE partners. Each RI runs its own instance, with
 its own cluster, secrets store and upgrade pace.
 
 Developed within RI-SCALE WP2 (DEP data lifecycle management).
@@ -18,15 +18,15 @@ flowchart LR
     envs["environments/&lt;ri&gt;/&lt;stage&gt;/<br/>env.yaml + values.yaml"]
   end
   testbed["dep-dlm-testbed<br/>(validated commit)"] -- "make sync: files/" --> chart
-  charts["dep-dlm-helm-charts<br/>(OCI release)"] -- "make deps: fts, opa,<br/>observability @ version" --> chart
-  fork["rucio helm-charts fork"] -- "make deps:<br/>rucio-server/-daemons @ sha" --> chart
+  charts["dep-dlm-helm-charts,<br/>dep-dlm-usage-reporter<br/>(OCI releases)"] -- "make deps: fts, opa,<br/>observability, usage-reporter<br/>@ version" --> chart
+  fork["RI-SCALE/rucio-helm-charts<br/>(fork)"] -- "make deps:<br/>rucio-server/-daemons @ sha" --> chart
   images["dep-dlm-containers<br/>(image release)"] -- "image tags<br/>in values.yaml" --> chart
 
   subgraph cluster["one cluster per RI"]
     direction TB
     argo["Argo CD<br/>ApplicationSet"]
     eso["External Secrets"]
-    ns["namespace<br/>Rucio server + daemons,<br/>FTS, OPA, observability"]
+    ns["namespace<br/>Rucio server + daemons,<br/>FTS, OPA, usage reporter,<br/>observability"]
     argo --> eso
     argo --> ns
     eso -- "dep-dlm-certs,<br/>dep-dlm-config" --> ns
@@ -42,7 +42,7 @@ flowchart LR
 
 | Path | What |
 |---|---|
-| `charts/dep-dlm/` | Thin umbrella over the dep-dlm-helm-charts (OCI, released versions) and the Rucio fork charts (`git+https`, pinned to commits), all vendored as `.tgz` in `charts/`, plus secrets, ConfigMaps, DB bootstrap, optional Gateway; images from dep-dlm-containers releases |
+| `charts/dep-dlm/` | Thin umbrella over the dep-dlm-helm-charts and dep-dlm-usage-reporter (OCI, released versions) and the Rucio fork charts (`RI-SCALE/rucio-helm-charts`, `git+https`, pinned to a commit until upstream), all vendored as `.tgz` in `charts/`, plus secrets, ConfigMaps, DB bootstrap, optional Gateway; images from dep-dlm-containers releases |
 | `charts/dep-dlm/files/` | Patches, scripts and OPA policies copied from the testbed by `make sync`, in the testbed's layout |
 | `environments/<ri>/<stage>/` | `env.yaml` (namespace, pinned `baseRevision`, ESO) and `values.yaml` (overrides only) |
 | `argocd/` | `root.yaml.tmpl` (External Secrets + ApplicationSet per environment), `traefik.yaml.tmpl` (on premise) |
@@ -87,7 +87,8 @@ The two validated setups (click for full size). Regenerate them with `make diagr
   seeded with:
   - `dep-dlm-config` keys: `server.cfg`, `alembic.ini`, `idpsecrets.json`,
     `fts3config`, `fts3restconfig`, `docker-entrypoint.sh`; with observability,
-    `rucio-db-dsn`, `fts-db-dsn`.
+    `rucio-db-dsn`, `fts-db-dsn`; with the usage reporter,
+    `usage-reporter-{token-url,client-id,scope,resource,client-secret}`.
   - `dep-dlm-certs` keys: `hostcert.pem`, `hostkey.pem`, `hostcert_with_key.pem`,
     `rucio_ca.pem`, `tls_ca_bundle.pem`, `5fca1cb1.0`, `5fca1cb1.signing_policy`.
 - External PostgreSQL (Rucio) and MySQL (FTS); an OIDC IdP profile as in the
@@ -111,7 +112,7 @@ For one machine (kubeadm with PostgreSQL, MySQL and Vault on the host), see [doc
 flowchart LR
   w3["wave -3<br/>ClusterSecretStore"] --> w2["wave -2<br/>ExternalSecrets<br/>dep-dlm-certs, dep-dlm-config<br/>+ ConfigMaps"]
   w2 --> w1["wave -1 (Sync hook)<br/>rucio-bootstrap-db Job"]
-  w1 --> w0["wave 0<br/>rucio-server, rucio-daemons,<br/>FTS, OPA, observability"]
+  w1 --> w0["wave 0<br/>rucio-server, rucio-daemons,<br/>FTS, OPA, usage reporter,<br/>observability"]
   w0 --> post["PostSync hook<br/>opa-init Job<br/>(authz.rego + ODRL data)"]
 ```
 
@@ -120,7 +121,7 @@ flowchart LR
 | -3 | `ClusterSecretStore` |
 | -2 | ExternalSecrets `dep-dlm-certs`, `dep-dlm-config`; ConfigMaps |
 | -1 | `rucio-bootstrap-db` Job (Sync hook) |
-| 0 | rucio-server, rucio-daemons, FTS, OPA, observability |
+| 0 | rucio-server, rucio-daemons, FTS, OPA, usage reporter (CronJob), observability |
 | PostSync | `opa-init` Job (pushes authz.rego and ODRL data) |
 
 ## Getting started
@@ -190,7 +191,7 @@ flowchart LR
 
 ```bash
 make sync TESTBED=<validated sha> [RUCIO_REF=<ref>]   # files/ + Rucio fork refs in Chart.yaml
-# set the fts/opa/observability versions in Chart.yaml and the image tags to the testbed's
+# set the fts/opa/observability/usage-reporter versions in Chart.yaml and the image tags to the testbed's
 make deps && make lint                                 # re-vendor the subcharts (needs helm-git for Rucio)
 git diff                                               # what is being promoted
 # run the on-premise E2E workflow on the branch; in PROMOTION.md add the components and run links,
@@ -202,9 +203,9 @@ git tag -a vX.Y.Z -m "dep-dlm vX.Y.Z" && git push origin vX.Y.Z   # Release work
 Rolling back is the reverse: set `baseRevision` back to the previous tag and restore the databases if the release migrated a schema
 ([docs/single-node.md](docs/single-node.md#3-upgrades-patching-and-rollback)).
 
-`TESTBED` also takes a tag, a branch or a path to a local checkout; Rucio fork
-refs are always pinned as full commit SHAs, dep-dlm-helm-charts by release
-version. Only `make deps` needs network access (and helm-git for the Rucio
+`TESTBED` also takes a tag, a branch or a path to a local checkout. The Rucio
+fork (`RI-SCALE/rucio-helm-charts`) is always pinned as a full commit SHA, the
+OCI charts by release version. Only `make deps` needs network access (and helm-git for the Rucio
 fork): Argo CD renders the committed `.tgz` subcharts, so it needs neither the
 plugin nor access to the sources. Run `make deps` only when a version or ref
 changes, since Helm rewrites the archives with new timestamps.
