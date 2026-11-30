@@ -217,12 +217,22 @@ jobs:
         run: make bootstrap ENV="$ENV_PATH" ARGS=--install-argocd
 
       - name: Wait for Argo CD, OPA policy and the Gateway
+        timeout-minutes: 40
         run: |
           APP="dep-dlm-${ENV_PATH//\//-}"
-          until kubectl -n argocd get app "$APP" >/dev/null 2>&1; do sleep 5; done
+          timeout 5m bash -c "until kubectl -n argocd get app $APP >/dev/null 2>&1; do sleep 5; done"
+          # A retrying operation keeps its old revision and blocks auto-sync of newer commits
+          rev=$(kubectl -n argocd get app "$APP" -o jsonpath='{.status.operationState.syncResult.revision}')
+          if [[ -n "$rev" && "$rev" != "$GITHUB_SHA" ]]; then
+            echo "last sync on ${rev:0:7}, not ${GITHUB_SHA:0:7}: restarting the sync on ${GITHUB_REF_NAME}"
+            kubectl -n argocd patch app "$APP" --type json -p '[{"op":"remove","path":"/operation"}]' 2>/dev/null || true
+            kubectl -n argocd annotate app "$APP" argocd.argoproj.io/refresh=hard --overwrite
+            kubectl -n argocd patch app "$APP" --type merge \
+              -p "{\"operation\":{\"initiatedBy\":{\"username\":\"ci\"},\"sync\":{\"revision\":\"${GITHUB_REF_NAME}\"}}}"
+          fi
           kubectl -n argocd wait app/"$APP" --for=jsonpath='{.status.sync.status}'=Synced --timeout=25m
           kubectl -n argocd wait app/"$APP" --for=jsonpath='{.status.health.status}'=Healthy --timeout=15m
-          until kubectl -n "$NS" get job opa-init >/dev/null 2>&1; do sleep 5; done   # PostSync hook
+          timeout 5m bash -c "until kubectl -n $NS get job opa-init >/dev/null 2>&1; do sleep 5; done"   # PostSync hook
           kubectl -n "$NS" wait --for=condition=complete job/opa-init --timeout=5m
           kubectl -n argocd wait app/traefik --for=jsonpath='{.status.health.status}'=Healthy --timeout=10m
           kubectl -n "$NS" wait gateway --all --for=condition=Programmed --timeout=5m
