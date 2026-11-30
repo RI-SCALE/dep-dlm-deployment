@@ -52,4 +52,4 @@ opa-ingest: ## Push the chart's OPA policy and data into the running OPA (ENV=<r
 diagrams: ## Render docs/diagrams/*.py to docs/diagrams/generated/
 	cd docs/diagrams && mkdir -p generated && for f in *.py; do python3 "$$f"; done
 
-include terraform.mk
+include mk/terraform.mk
