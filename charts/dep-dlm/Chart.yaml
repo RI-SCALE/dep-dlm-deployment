@@ -9,8 +9,9 @@ type: application
 version: 0.1.0
 appVersion: "0.1.0"
 
-# fts, opa and observability come from dep-dlm-helm-charts (OCI, released
-# versions); the Rucio charts from the fork via the helm-git plugin, pinned
+# fts, opa and observability come from dep-dlm-helm-charts and the usage reporter
+# from dep-dlm-usage-reporter(OCI, released versions);
+# the Rucio charts from the fork via the helm-git plugin, pinned
 # to a commit (?ref=<sha>). All are vendored with `make deps`: commit charts/
 # and Chart.lock. Argo CD then renders the vendored .tgz and needs neither the
 # plugin nor network access to the sources. `make sync` updates files/ from
@@ -36,3 +37,8 @@ dependencies:
     version: "0.1.0"
     repository: "oci://ghcr.io/ri-scale/charts/dep-dlm"
     condition: observability.enabled
+  - name: dep-dlm-usage-reporter
+    alias: usage-reporter
+    version: "0.4.1"
+    repository: "oci://ghcr.io/ri-scale/charts"
+    condition: usage-reporter.enabled

@@ -198,3 +198,19 @@ opa:
 
 observability:
   enabled: false
+
+usage-reporter:
+  enabled: false                   # per environment: needs the Argo endpoint and a Rucio client
+  fullnameOverride: usage-reporter
+  config:
+    DRY_RUN: "true"                # set "false" per environment once the Argo endpoint is confirmed
+    LOOKBACK_DAYS: "1"
+    RUCIO_HOST: http://rucio-server
+    # ARGO_*, PROJECTS: per environment (see the testbed's base values)
+  # Same keys as the testbed, from the projected config Secret.
+  secretEnv:
+    REPORTER_RUCIO_TOKEN_URL:     { name: dep-dlm-config, key: usage-reporter-token-url }
+    REPORTER_RUCIO_CLIENT_ID:     { name: dep-dlm-config, key: usage-reporter-client-id }
+    REPORTER_RUCIO_SCOPE:         { name: dep-dlm-config, key: usage-reporter-scope }
+    REPORTER_RUCIO_RESOURCE:      { name: dep-dlm-config, key: usage-reporter-resource }
+    REPORTER_RUCIO_CLIENT_SECRET: { name: dep-dlm-config, key: usage-reporter-client-secret }
