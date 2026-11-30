@@ -67,6 +67,10 @@ module "rucio_database" {
   network_id          = module.networking.network_id
   deletion_protection = var.deletion_protection
   availability_type   = "ZONAL"
+
+  # Cloud SQL private IP needs the private services connection, which the
+  # testbed creates in its bootstrap; here it is in the same apply.
+  depends_on = [module.networking]
 }
 
 module "fts_database" {
@@ -78,6 +82,8 @@ module "fts_database" {
   network_id          = module.networking.network_id
   deletion_protection = var.deletion_protection
   availability_type   = "ZONAL"
+
+  depends_on = [module.networking]
 }
 
 module "secrets" {
