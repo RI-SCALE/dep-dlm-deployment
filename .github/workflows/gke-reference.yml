@@ -267,5 +267,13 @@ jobs:
       - *init
       - name: Destroy
         run: |
-          if [[ -n "$($GKE state list 2>/dev/null)" ]]; then make tf-destroy; else echo "gke state is empty"; fi
+          [[ -n "$($GKE state list 2>/dev/null)" ]] || { echo "gke state is empty"; exit 0; }
+          # Cloud SQL releases the private services connection a few minutes after
+          # its deletion; retry, then let the VPC deletion remove the peering
+          for i in 1 2 3; do
+            make tf-destroy && exit 0
+            echo "destroy attempt $i failed, retrying in 3 min"; sleep 180
+          done
+          $GKE state rm module.networking.google_service_networking_connection.private_service_connection || true
+          make tf-destroy
       - *cleanup
