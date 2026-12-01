@@ -52,6 +52,7 @@ Gateway address name into `environments/reference/staging/` (`env.yaml`,
 | Name | Type |
 | ---- | ---- |
 | [google_dns_managed_zone.internal](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/dns_managed_zone) | resource |
+| [google_dns_record_set.rucio_db](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/dns_record_set) | resource |
 
 ## Inputs
 

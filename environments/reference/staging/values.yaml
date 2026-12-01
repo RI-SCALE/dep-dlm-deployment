@@ -15,7 +15,7 @@ secrets:
   configKey: dep-dlm-reference-secrets
 
 bootstrapDb:
-  dbHost: 172.23.0.5     # terraform -chdir=terraform/environments/gke output -raw rucio_database_private_ip
+  dbHost: rucio-db.dep-dlm-reference.example.com
 
 gateway:
   enabled: true

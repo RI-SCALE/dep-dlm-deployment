@@ -152,3 +152,13 @@ module "validation_storage" {
 
   dns_zone_name = google_dns_managed_zone.internal.name
 }
+
+# Fixed name for the Rucio database: values.yaml keeps it across recreates
+resource "google_dns_record_set" "rucio_db" {
+  project      = var.project_id
+  managed_zone = google_dns_managed_zone.internal.name
+  name         = "rucio-db.${local.name_prefix}.example.com."
+  type         = "A"
+  ttl          = 60
+  rrdatas      = [module.rucio_database.private_ip_address] # same expression as the rucio_database_private_ip output
+}
