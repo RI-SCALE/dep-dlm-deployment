@@ -25,8 +25,11 @@ and one workflow with the same structure (terraform, gitops, e2e, destroy).
 testbed's staging.
 
 Infrastructure is then promoted like everything else: by bumping the testbed
-tag. Revisit a shared modules repository when an RI provisions its own
-infrastructure from these modules.
+tag. For partners these Terraform environments are optional templates (most
+will bring their own infrastructure, see ADR-001); those who use them run
+them with their own project, state and credentials (README, "Provisioning
+your own infrastructure"). Revisit a shared modules repository, or moving the
+modules here, when an RI provisions its own infrastructure from these modules.
 
 ### Consequences
 
@@ -34,5 +37,6 @@ infrastructure from these modules.
   repo's CI, with one workflow structure; no new repository.
 * Good: module versions follow the testbed tags already used for `make sync`.
 * Bad: the testbed's module inputs and outputs become an interface; changes
-  must appear in its release notes.
+  must appear in its release notes, and outputs the testbed's tooling reads
+  (e.g. `rucio_database_private_ip` for its E2E) must stay.
 * Bad: a second GKE cluster while a run is active; destroy it afterwards.

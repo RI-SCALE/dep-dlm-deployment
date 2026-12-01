@@ -49,6 +49,15 @@ drift, and every fix has to be merged into each one.
 Site-specific needs go into values. Anything that isn't configurable yet is
 a change to the shared chart, released like any other.
 
+Infrastructure is the partner's choice. The chart needs a Kubernetes cluster,
+PostgreSQL and MySQL and a secrets store (README, "Requirements"), wherever
+they run; most partners will use their own. The reference Terraform roots are
+an option for partners on GCP or wanting a starting point, run with their own
+project, state and credentials (README, "Provisioning your own
+infrastructure"). This repo's reference workflows only validate `main`.
+The instance holds metadata (the Rucio and FTS databases) and
+secrets only; the data itself stays in the partners' storage (RSEs).
+
 ### Positive Consequences
 
 * One chart and one release process; partners upgrade by bumping a tag.
@@ -97,7 +106,8 @@ a change to the shared chart, released like any other.
 
 ## Evidence / Links
 
-* `PROMOTION.md`, README ("Promoting a testbed commit", "Adding an environment")
+* `PROMOTION.md`, [docs/releasing.md](../releasing.md)
+* README ("Adding an environment", "Provisioning your own infrastructure")
 * [docs/single-node.md](../single-node.md)
 * [Argo CD multiple sources](https://argo-cd.readthedocs.io/en/stable/user-guide/multiple_sources/)
 * [GitHub CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners)

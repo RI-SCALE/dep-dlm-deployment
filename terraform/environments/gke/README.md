@@ -16,9 +16,14 @@ make tf-destroy TF_ENV=gke
 ```
 
 CI: `.github/workflows/gke-reference.yml`. After a fresh apply, copy
-`eso_service_account_email`, `secret_ids`, `rucio_database_private_ip` and the
-Gateway address name into `environments/reference/staging/` (`env.yaml`,
-`values.yaml`).
+`eso_service_account_email`, `secret_ids` and the Gateway address name into
+`environments/reference/staging/` (`env.yaml`, `values.yaml`). The database
+hosts need no copying: `module.secrets` writes them into the secrets
+(`server.cfg`, `fts3config`), and the testbed's E2E reads
+`rucio_database_private_ip` itself.
+
+Using this root for your own infrastructure: see the main README,
+[Provisioning your own infrastructure](../../../README.md#provisioning-your-own-infrastructure).
 
 <!-- BEGIN_TF_DOCS -->
 ## Requirements

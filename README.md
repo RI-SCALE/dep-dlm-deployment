@@ -133,6 +133,19 @@ explains the sync order, what to expect, the Argo CD UI and how to unstick a syn
 3. Seed the store with the keys listed under [Requirements](#requirements).
 4. `make bootstrap ENV=<ri>/<stage> ARGS=--install-argocd` on that cluster.
 
+## Provisioning your own infrastructure
+
+Any Kubernetes cluster with PostgreSQL, MySQL and a secrets store works (see
+[Requirements](#requirements)). If you want to provision on GCP, the Terraform
+roots (`terraform/environments/gke`, `terraform/environments/onprem`) are
+optional templates: they need a project with the APIs they use enabled, a
+state bucket and credentials allowed to create the resources; each root
+creates its own VPC. Run them with your own `terraform.tfvars`, then
+`make bootstrap` as in step 4. Keep your environment in
+`environments/<ri>/<stage>/` or in your own values repository
+([ADR-001](docs/adrs/adr-001-partner-ownership-of-environments.md)). The
+reference workflows in this repository only validate `main` for DEP DLM.
+
 ## Releasing
 
 The reference environments track `main`; RI environments pin `baseRevision`
