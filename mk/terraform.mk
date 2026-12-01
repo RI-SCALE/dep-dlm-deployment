@@ -81,3 +81,10 @@ tf-docs: ## Inject Terraform reference docs into each root's/module's README.md 
 	  echo "==> $$dir/README.md"; \
 	  terraform-docs markdown table --sort-by required --output-file README.md --output-mode inject "$$dir"; \
 	done
+
+.PHONY: tf-import
+tf-import: ## Import an existing cloud resource into TF_ENV's state: RESOURCE=<address> ID=<cloud id>
+	@[ -n "$(RESOURCE)" ] && [ -n "$(ID)" ] || \
+	  { echo "ERROR: usage: make tf-import RESOURCE=<terraform address> ID=<cloud resource id>"; exit 1; }
+	@$(TF_RESOLVE); \
+	$(TF_VARS) terraform -chdir=$(TF_DIR) import -no-color "$(RESOURCE)" "$(ID)"

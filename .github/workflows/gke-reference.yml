@@ -101,6 +101,26 @@ jobs:
         name: Terraform init
         run: make gke-init
 
+      # A Cloud SQL create can time out client-side while GCP finishes it;
+      # import what exists but isn't in state, or every next apply 409s (as in the testbed)
+      - name: Import resources created outside the state
+        run: |
+          state=$($GKE state list 2>/dev/null || true)
+          import() {   # <address> <id> <exists-command...>
+            local addr=$1 id=$2; shift 2
+            grep -qx "$addr" <<<"$state" && return 0
+            "$@" >/dev/null 2>&1 || return 0
+            echo "importing $addr"; make tf-import RESOURCE="$addr" ID="$id"
+          }
+          P=$GCP_PROJECT_ID
+          import module.rucio_database.google_sql_database_instance.this "$P/dep-dlm-reference-pg" \
+            gcloud sql instances describe dep-dlm-reference-pg --project "$P"
+          import module.fts_database.google_sql_database_instance.this "$P/dep-dlm-reference-mysql" \
+            gcloud sql instances describe dep-dlm-reference-mysql --project "$P"
+          import module.validation_storage.google_compute_address.this \
+            "projects/$P/regions/$GCP_REGION/addresses/dep-dlm-reference-validation-storage-ip" \
+            gcloud compute addresses describe dep-dlm-reference-validation-storage-ip --region "$GCP_REGION" --project "$P"
+
       - name: Plan & apply
         run: |
           make tf-plan
