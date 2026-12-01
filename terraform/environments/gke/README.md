@@ -52,7 +52,6 @@ Gateway address name into `environments/reference/staging/` (`env.yaml`,
 | Name | Type |
 | ---- | ---- |
 | [google_dns_managed_zone.internal](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/dns_managed_zone) | resource |
-| [google_dns_record_set.rucio_db](https://registry.terraform.io/providers/hashicorp/google/latest/docs/resources/dns_record_set) | resource |
 
 ## Inputs
 
@@ -90,7 +89,7 @@ Gateway address name into `environments/reference/staging/` (`env.yaml`,
 | <a name="output_fts_public_hostname"></a> [fts\_public\_hostname](#output\_fts\_public\_hostname) | n/a |
 | <a name="output_gateway_static_ip"></a> [gateway\_static\_ip](#output\_gateway\_static\_ip) | n/a |
 | <a name="output_project_id"></a> [project\_id](#output\_project\_id) | n/a |
-| <a name="output_rucio_database_private_ip"></a> [rucio\_database\_private\_ip](#output\_rucio\_database\_private\_ip) | values.yaml bootstrapDb.dbHost |
+| <a name="output_rucio_database_private_ip"></a> [rucio\_database\_private\_ip](#output\_rucio\_database\_private\_ip) | Read by the testbed's E2E (RUCIO\_DB\_HOST, subject-token seeding) |
 | <a name="output_rucio_db_password"></a> [rucio\_db\_password](#output\_rucio\_db\_password) | n/a |
 | <a name="output_rucio_public_hostname"></a> [rucio\_public\_hostname](#output\_rucio\_public\_hostname) | n/a |
 | <a name="output_secret_ids"></a> [secret\_ids](#output\_secret\_ids) | values.yaml secrets.configKey / certsKey |

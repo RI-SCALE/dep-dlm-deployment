@@ -21,7 +21,7 @@ output "secret_ids" {
 }
 
 output "rucio_database_private_ip" {
-  description = "values.yaml bootstrapDb.dbHost"
+  description = "Read by the testbed's E2E (RUCIO_DB_HOST, subject-token seeding)"
   value       = module.rucio_database.private_ip_address
 }
 

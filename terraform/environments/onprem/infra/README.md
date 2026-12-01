@@ -66,7 +66,7 @@ access: [terraform/README.md](../../../README.md).
 | <a name="output_node_name"></a> [node\_name](#output\_node\_name) | n/a |
 | <a name="output_project_id"></a> [project\_id](#output\_project\_id) | n/a |
 | <a name="output_region"></a> [region](#output\_region) | n/a |
-| <a name="output_rucio_database_host"></a> [rucio\_database\_host](#output\_rucio\_database\_host) | bootstrapDb.dbHost |
+| <a name="output_rucio_database_host"></a> [rucio\_database\_host](#output\_rucio\_database\_host) | Rucio DB host, rendered into rucio.cfg by the vault root |
 | <a name="output_rucio_database_private_ip"></a> [rucio\_database\_private\_ip](#output\_rucio\_database\_private\_ip) | n/a |
 | <a name="output_rucio_db_password"></a> [rucio\_db\_password](#output\_rucio\_db\_password) | n/a |
 | <a name="output_rucio_public_hostname"></a> [rucio\_public\_hostname](#output\_rucio\_public\_hostname) | n/a |

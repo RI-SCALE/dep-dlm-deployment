@@ -30,15 +30,18 @@ spec:
             - -c
             - |
               set -e
+              # Host and port of [database] default in rucio.cfg (from the secrets
+              # store, so it follows a recreated database).
+              read -r host port < <(python3 -c "
+              import configparser, urllib.parse as u
+              c = configparser.ConfigParser(interpolation=None); c.read('/opt/rucio/etc/rucio.cfg')
+              p = u.urlparse(c['database']['default']); print(p.hostname, p.port or 5432)")
               for i in $(seq 1 30); do
-                python3 -c "import socket; socket.create_connection(('${DB_HOST}', 5432), timeout=2).close()" 2>/dev/null \
-                  && { echo "  ✓ ${DB_HOST} reachable"; break; }
-                echo "  [$i] waiting for ${DB_HOST}..."; sleep 5
+                python3 -c "import socket; socket.create_connection(('${host}', ${port}), timeout=2).close()" 2>/dev/null \
+                  && { echo "  ✓ ${host}:${port} reachable"; break; }
+                echo "  [$i] waiting for ${host}:${port}..."; sleep 5
               done
               python3 /scripts/rucio--bootstrap-db.py
-          env:
-            - name: DB_HOST
-              value: {{ required "bootstrapDb.dbHost is required" .Values.bootstrapDb.dbHost | quote }}
           volumeMounts:
             - { name: config,  mountPath: /opt/rucio/etc/rucio.cfg,        subPath: server.cfg }
             - { name: config,  mountPath: /opt/rucio/etc/alembic.ini,      subPath: alembic.ini }

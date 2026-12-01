@@ -23,7 +23,7 @@ output "node_internal_ip" {
 }
 
 output "rucio_database_host" {
-  description = "bootstrapDb.dbHost"
+  description = "Rucio DB host, rendered into rucio.cfg by the vault root"
   value       = module.node.internal_ip
 }
 

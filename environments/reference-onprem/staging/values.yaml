@@ -21,9 +21,6 @@ secrets:
   certsKey: dep-dlm-onprem/certs                 # output certs_key
   configKey: dep-dlm-onprem/config               # output config_key
 
-bootstrapDb:
-  dbHost: 10.40.0.10                             # infra output rucio_database_host
-
 # Gateway API with Traefik (hostPort 80 on the node); Rucio only for now,
 # FTS is reached in-cluster by the conveyor.
 gateway:

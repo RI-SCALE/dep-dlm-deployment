@@ -147,7 +147,6 @@ jobs:
         run: |
           echo "eso.gcpServiceAccount: $($GKE output -raw eso_service_account_email)"
           echo "secret ids: $($GKE output -json secret_ids)"
-          echo "bootstrapDb.dbHost: $($GKE output -raw rucio_database_private_ip)"
 
       - &cleanup
         name: Remove local credentials

@@ -224,7 +224,7 @@ Helm rewrites the archives with new timestamps.
 1. Copy `environments/reference/staging/` (cloud, Secret Manager) or
    `environments/reference-onprem/staging/` (on premise, Vault) to
    `environments/<ri>/<stage>/`.
-2. Set namespace, ESO, secrets store, remote secret keys, DB host and, on GKE,
+2. Set namespace, ESO, secrets store, remote secret keys and, on GKE,
    the Gateway.
 3. Seed the store with the keys listed under [Requirements](#requirements).
 4. `make bootstrap ENV=<ri>/<stage> ARGS=--install-argocd` on that cluster.

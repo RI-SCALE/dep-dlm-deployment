@@ -36,7 +36,6 @@ secrets:
 # ── One-shot jobs ───────────────────────────────────────────────────────────
 bootstrapDb:
   enabled: true
-  dbHost: ""                       # Rucio PostgreSQL, reachable from the cluster
   image: { repository: ghcr.io/ri-scale/dep-dlm-containers/rucio-server, tag: "41.2.1-dep.0.1.0" }
 
 opaInit:

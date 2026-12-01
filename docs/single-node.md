@@ -83,7 +83,7 @@ On GCP: `make tf-apply TF_ENV=onprem/infra`, `make onprem-vault-init`,
 
 In `environments/<ri>/<stage>/values.yaml`: `secretStore.vault.server`
 (`https://<node IP>:8200`), `caBundle` (base64 of the CA), the KV keys
-`secrets.certsKey` and `secrets.configKey`, `bootstrapDb.dbHost`, and the
+`secrets.certsKey`, `secrets.configKey` and the
 Gateway `routes[].hostname`.
 
 ## 2. Configuration

@@ -14,9 +14,6 @@ secrets:
   certsKey: dep-dlm-reference-certs        # rendered by terraform/environments/gke
   configKey: dep-dlm-reference-secrets
 
-bootstrapDb:
-  dbHost: rucio-db.dep-dlm-reference.example.com
-
 gateway:
   enabled: true
   addressName: dep-dlm-reference-gateway-ip   # google_compute_global_address of terraform/environments/gke
