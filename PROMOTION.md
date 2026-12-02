@@ -7,9 +7,11 @@ heading. The Release workflow checks all three lines and publishes them as the
 release notes.
 
 ## Unreleased
+
+## v0.3.0
 - Testbed: dep-dlm-testbed `v0.3.0` (`make sync`)
 - Components: dep-dlm-containers v0.2.0, dep-dlm-helm-charts v0.2.1, dep-dlm-usage-reporter v0.4.1, rucio-opa-policy-package v0.2.2, RI-SCALE/rucio-helm-charts `e69bb891a7045d64ec0fb72198ce7e502fed83a3`
-- Evidence: [on-premise E2E, ls-aai-dev/managed](TODO) · [ls-aai-dev/unmanaged](TODO) · [egi-dev/unmanaged](TODO)
+- Evidence: [on-premise E2E, ls-aai-dev/managed](https://github.com/RI-SCALE/dep-dlm-deployment/actions/runs/46863249166) · [ls-aai-dev/unmanaged](https://github.com/RI-SCALE/dep-dlm-deployment/actions/runs/46868813595) · [egi-dev/unmanaged](https://github.com/RI-SCALE/dep-dlm-deployment/actions/runs/46872039239)
 
 ## v0.2.0
 - Testbed: dep-dlm-testbed `v0.2.0` (`make sync`)
