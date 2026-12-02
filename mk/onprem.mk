@@ -67,12 +67,12 @@ onprem-vault-apply: ## Apply the vault root through an IAP tunnel (SCOPE_PROFILE
 	  terraform -chdir=terraform/environments/onprem/vault apply $(TF_APPROVE)
 
 .PHONY: onprem-smoke-test
-onprem-smoke-test: ## Smoke-test the node from pods (databases, Vault, validation storage)
+onprem-smoke-test: ## Smoke-test the node from pods (databases, Vault, observability backend, validation storage)
 	$(TUNNEL) 6443 16443 -- \
 	  env KUBECONFIG=$(ONPREM_KUBECONFIG) pytest terraform/tests/test_deployed_infra.py -v
 
 .PHONY: onprem-e2e
-onprem-e2e: ## Run the testbed's E2E (init, transfers, deletion) against the on-premise reference (OIDC_CLIENT_SECRET)
+onprem-e2e: ## Run the testbed's E2E (init, transfers, deletion; observability with collector alloy) against the on-premise reference (OIDC_CLIENT_SECRET)
 	@[ -n "$(OIDC_CLIENT_SECRET)" ] || { echo "ERROR: OIDC_CLIENT_SECRET must be set" >&2; exit 1; }
 	mkdir -p $(TESTBED)/.kube
 	cp $(ONPREM_KUBECONFIG) $(TESTBED)/.kube/config-onprem
