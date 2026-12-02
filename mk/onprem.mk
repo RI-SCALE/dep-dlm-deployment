@@ -15,12 +15,14 @@ ONPREM_E2E = $(call testbed_e2e,onprem,terraform/environments/onprem/infra)
 
 # With observability.collector: alloy, also the testbed's test_observability.py
 # against the node's backend, after the transfers (it checks a rule metric).
-# OBS_ENV on the command line overrides the testbed's GMP choice for GITOPS_ENV=staging.
+# The test runs in a local container, which can't reach the node IP: Prometheus
+# and Loki come through IAP tunnels on localhost. OBS_ENV on the command line
+# overrides the testbed's GMP choice for GITOPS_ENV=staging.
 ONPREM_ENV_FILE := environments/reference-onprem/staging/env.yaml
 ifeq ($(shell yq '.observability.collector // ""' $(ONPREM_ENV_FILE)),alloy)
-ONPREM_PROM_URL = $(patsubst %/api/v1/write,%,$(shell yq '.observability.remoteWriteUrl' $(ONPREM_ENV_FILE)))
-ONPREM_LOKI_URL = $(patsubst %/loki/api/v1/push,%,$(shell yq '.observability.lokiPushUrl' $(ONPREM_ENV_FILE)))
-ONPREM_OBS_STEP = ; $(ONPREM_E2E) test-observability OBS_ENV="PROMETHEUS_URL=$(ONPREM_PROM_URL) LOKI_URL=$(ONPREM_LOKI_URL)"
+ONPREM_OBS_TEST = $(TUNNEL) 9090 19090 -- $(TUNNEL) 3100 13100 -- \
+  $(ONPREM_E2E) test-observability OBS_ENV="PROMETHEUS_URL=http://127.0.0.1:19090 LOKI_URL=http://127.0.0.1:13100"
+ONPREM_OBS_STEP = ; $(ONPREM_OBS_TEST)
 endif
 
 .PHONY: onprem-kubeconfig
@@ -80,3 +82,7 @@ onprem-e2e: ## Run the testbed's E2E (init, transfers, deletion) against the on-
 onprem-grafana: ## Open the node's Grafana through IAP on http://localhost:3000 (Ctrl-C to stop)
 	@echo "Grafana: http://localhost:3000 (admin/admin on first login, then change it)"
 	$(TUNNEL) 3000 3000 -- sleep infinity
+
+.PHONY: onprem-test-observability
+onprem-test-observability: ## Only the testbed's test_observability.py against the node's backend (after transfers)
+	$(TUNNEL) 6443 16443 -- env KUBECONFIG=$(ONPREM_KUBECONFIG) bash -ec '$(ONPREM_OBS_TEST)'
