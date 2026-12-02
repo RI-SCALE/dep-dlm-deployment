@@ -44,13 +44,10 @@ SHA="$(git -C "$TESTBED" rev-parse HEAD)"
 ALLOW=(
   patches/rucio
   patches/fts
-  scripts/rucio
-  scripts/ingest_policies.py
-  configs/fts/gfal2_http_plugin.conf
-  configs/opa/authz.rego
   configs/opa/odrl
-  configs/opa/vendor/opa-ri-scale/dep
+  configs/opa/vo-policy.json
 )
+
 rm -rf "$FILES"
 for p in "${ALLOW[@]}"; do
   [[ -e "${TESTBED}/${p}" ]] || { echo "Missing in testbed ${SHA:0:7}: ${p}" >&2; exit 1; }

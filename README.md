@@ -21,6 +21,7 @@ flowchart LR
   charts["dep-dlm-helm-charts,<br/>dep-dlm-usage-reporter<br/>(OCI releases)"] -- "make deps: fts, opa,<br/>observability, usage-reporter<br/>@ version" --> chart
   fork["RI-SCALE/rucio-helm-charts<br/>(fork)"] -- "make deps:<br/>rucio-server/-daemons @ sha" --> chart
   images["dep-dlm-containers<br/>(image release)"] -- "image tags<br/>in values.yaml" --> chart
+  policy["rucio-opa-policy-package<br/>(OCI policy bundle)"] -- "pulled by OPA<br/>at start-up @ version" --> ns
 
   subgraph cluster["one cluster per RI"]
     direction TB
@@ -43,7 +44,7 @@ flowchart LR
 | Path | What |
 |---|---|
 | `charts/dep-dlm/` | Thin umbrella over the dep-dlm-helm-charts and dep-dlm-usage-reporter (OCI, released versions) and the Rucio fork charts (`RI-SCALE/rucio-helm-charts`, `git+https`, pinned to a commit until upstream), all vendored as `.tgz` in `charts/`, plus secrets, ConfigMaps, DB bootstrap, optional Gateway; images from dep-dlm-containers releases |
-| `charts/dep-dlm/files/` | Patches, scripts and OPA policies copied from the testbed by `make sync`, in the testbed's layout |
+| `charts/dep-dlm/files/` | Patches and OPA data (ODRL tier policy, `vo-policy.json`) copied from the testbed by `make sync`, in the testbed's layout |
 | `environments/<ri>/<stage>/` | `env.yaml` (namespace, pinned `baseRevision`, ESO) and `values.yaml` (overrides only) |
 | `argocd/` | `root.yaml.tmpl` (External Secrets + ApplicationSet per environment), `traefik.yaml.tmpl` (on premise) |
 | `terraform/` | Reference infrastructure: `environments/onprem` (GCE VM with kubeadm, host databases and Vault) and `environments/gke` (GKE, Cloud SQL, Secret Manager, from the testbed's modules) |
@@ -101,8 +102,8 @@ The two validated setups (click for full size). Regenerate them with `make diagr
 - The Gateway is HTTP only (GKE Gateway; Traefik on premise); public TLS follows
   the testbed's runbook 08.
 - Only Rucio is routed through the Gateway; FTS is reached in-cluster.
-- OPA's policy is loaded by the `opa-init` PostSync hook: after an OPA restart
-  without a sync, Rucio denies requests until the next sync or `make opa-ingest ENV=<ri>/<stage>`.
+- OPA doesn't restart when its data (`files/configs/opa`) changes: after the
+  sync, run `kubectl -n <namespace> rollout restart deploy/opa`.
 
 ## Getting started
 

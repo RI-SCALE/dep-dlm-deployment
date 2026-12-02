@@ -5,6 +5,9 @@ a `- Testbed:`, a `- Components:` and an `- Evidence:` line (E2E run links) unde
 Release workflow checks all three lines and publishes them as the release notes.
 
 ## Unreleased
+- Testbed: dep-dlm-testbed `v0.3.0` (`make sync`)
+- Components: dep-dlm-containers v0.2.0, dep-dlm-helm-charts v0.2.1, dep-dlm-usage-reporter v0.4.1
+- Evidence: [on-premise E2E, ls-aai-dev/managed](TODO) · [ls-aai-dev/unmanaged](TODO) · [egi-dev/unmanaged](TODO)
 
 ## v0.2.0
 - Testbed: dep-dlm-testbed `v0.2.0` (`make sync`)
