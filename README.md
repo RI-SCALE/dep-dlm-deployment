@@ -50,7 +50,7 @@ flowchart LR
 | `mk/` | Make includes: `config.mk` (IdP profiles, E2E), `terraform.mk`, `onprem.mk`, `gke.mk` |
 | `.github/workflows/` | Reference E2E, on-premise and GKE (terraform, gitops, e2e, destroy); static checks; release on `v*` tags |
 | `scripts/` | `bootstrap.sh`, `sync-from-testbed.sh` |
-| `docs/` | [Single-node install](docs/single-node.md), [operations](docs/operations.md) (sync order, first sync, troubleshooting), [releasing](docs/releasing.md); ADRs; deployment diagrams (`make diagrams`) |
+| `docs/` | [Provisioning](docs/provisioning.md) (own infrastructure, naming), [single-node install](docs/single-node.md), [operations](docs/operations.md) (sync order, first sync, troubleshooting), [releasing](docs/releasing.md); ADRs; deployment diagrams (`make diagrams`) |
 | `.devcontainer/` | kubectl, Helm with helm-git, yq, gcloud, Terraform, graphviz |
 
 `<ri>` is `eiscat`, `enes`, `euro-bioimaging`, `bbmri`, `reference` or
@@ -58,13 +58,6 @@ flowchart LR
 added when there is something real to deploy. `reference/staging` runs on its
 own GKE cluster in the testbed's staging project (`terraform/environments/gke`),
 `reference-onprem/staging` on one GCE VM (`terraform/environments/onprem`).
-
-## Secrets stores
-
-| `secretStore.provider` | Use |
-|---|---|
-| `gcpsm` | GCP Secret Manager, Workload Identity (public cloud) |
-| `vault` | Vault, Kubernetes auth (on premise) |
 
 ## Reference deployments
 
@@ -83,10 +76,14 @@ The two validated setups (click for full size). Regenerate them with `make diagr
 
 ## Requirements
 
-- A Kubernetes cluster (Argo CD is installed by `make bootstrap ... ARGS=--install-argocd`,
-  External Secrets by the root Application); for routing, a Gateway API implementation.
-- A secrets store, GCP Secret Manager or Vault (see [Secrets stores](#secrets-stores)),
-  seeded with:
+- A Kubernetes cluster with a Gateway API implementation for routing. Argo CD
+  is installed by `make bootstrap ... ARGS=--install-argocd`, External Secrets
+  by the root Application.
+- External PostgreSQL (Rucio) and MySQL (FTS).
+- An OIDC IdP profile as in the
+  [testbed's runbook 05](https://github.com/RI-SCALE/dep-dlm-testbed/blob/main/docs/runbooks/05-adding-a-new-idp-profile.md).
+- A secrets store, selected by `secretStore.provider`: `gcpsm` (GCP Secret
+  Manager, Workload Identity) or `vault` (Vault, Kubernetes auth). Seed it with:
   - `dep-dlm-config` keys: `server.cfg` (its `[database] default` must reach the
     Rucio database from the cluster; the DB bootstrap job uses it too),
     `alembic.ini`, `idpsecrets.json`, `fts3config`, `fts3restconfig`,
@@ -94,10 +91,8 @@ The two validated setups (click for full size). Regenerate them with `make diagr
     with the usage reporter, `usage-reporter-{token-url,client-id,scope,resource,client-secret}`.
   - `dep-dlm-certs` keys: `hostcert.pem`, `hostkey.pem`, `hostcert_with_key.pem`,
     `rucio_ca.pem`, `tls_ca_bundle.pem`, `5fca1cb1.0`, `5fca1cb1.signing_policy`.
-- External PostgreSQL (Rucio) and MySQL (FTS); an OIDC IdP profile as in the
-  [testbed's runbook 05](https://github.com/RI-SCALE/dep-dlm-testbed/blob/main/docs/runbooks/05-adding-a-new-idp-profile.md).
 
-For one machine (kubeadm with PostgreSQL, MySQL and Vault on the host), see [docs/single-node.md](docs/single-node.md); it also explains each key.
+[docs/single-node.md](docs/single-node.md) explains each key.
 
 ## Known limitations
 
@@ -124,27 +119,14 @@ explains the sync order, what to expect, the Argo CD UI and how to unstick a syn
 
 ## Adding an environment
 
-0. On premise, prepare the machine first: [docs/single-node.md](docs/single-node.md).
-1. Copy `environments/reference/staging/` (cloud, Secret Manager) or
-   `environments/reference-onprem/staging/` (on premise, Vault) to
-   `environments/<ri>/<stage>/`.
-2. Set namespace, ESO, secrets store, remote secret keys and, on GKE,
-   the Gateway.
-3. Seed the store with the keys listed under [Requirements](#requirements).
-4. `make bootstrap ENV=<ri>/<stage> ARGS=--install-argocd` on that cluster.
-
-## Provisioning your own infrastructure
-
-Any Kubernetes cluster with PostgreSQL, MySQL and a secrets store works (see
-[Requirements](#requirements)). If you want to provision on GCP, the Terraform
-roots (`terraform/environments/gke`, `terraform/environments/onprem`) are
-optional templates: they need a project with the APIs they use enabled, a
-state bucket and credentials allowed to create the resources; each root
-creates its own VPC. Run them with your own `terraform.tfvars`, then
-`make bootstrap` as in step 4. Keep your environment in
-`environments/<ri>/<stage>/` or in your own values repository
-([ADR-001](docs/adrs/adr-001-partner-ownership-of-environments.md)). The
-reference workflows in this repository only validate `main` for DEP DLM.
+Copy `environments/reference/staging/` (cloud) or
+`environments/reference-onprem/staging/` (on premise) to
+`environments/<ri>/<stage>/`, seed the store and run `make bootstrap` on that
+cluster. The environment can also live in your own values repository
+([ADR-001](docs/adrs/adr-001-partner-ownership-of-environments.md)).
+[docs/provisioning.md](docs/provisioning.md) covers bringing your own
+infrastructure or using the optional Terraform roots, and the naming
+conventions; [docs/single-node.md](docs/single-node.md) covers one machine.
 
 ## Releasing
 
