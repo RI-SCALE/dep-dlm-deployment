@@ -6,8 +6,9 @@ description: |
   Rucio fork charts; adds secrets projection, policy/patch ConfigMaps, DB
   bootstrap and an optional Gateway.
 type: application
-version: 0.2.0
-appVersion: "0.2.0"
+# Not packaged or published: the git tag (baseRevision) is the version.
+version: 0.0.0
+appVersion: "0.0.0"
 
 # fts, opa and observability come from dep-dlm-helm-charts and the usage reporter
 # from dep-dlm-usage-reporter(OCI, released versions);

@@ -40,3 +40,7 @@ and restore the databases if the release migrated a schema
 Only `make deps` needs network access (and helm-git); Argo CD renders the
 committed `.tgz` subcharts. Run it only when a version or ref changes, since
 Helm rewrites the archives with new timestamps.
+
+The umbrella chart isn't packaged or pushed: Argo CD renders it from git at
+`baseRevision`, so the release tag is its version and `version` in
+`Chart.yaml` stays fixed.
