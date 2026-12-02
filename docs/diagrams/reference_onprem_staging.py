@@ -7,13 +7,15 @@ on the same host, outside Kubernetes. External Secrets reads Vault through
 Kubernetes auth. Traefik (DaemonSet, hostPort 80) implements the Gateway API
 for rucio.*; FTS is reached in-cluster. The usage reporter (daily CronJob)
 reads transfer history from Rucio and reports it to ARGO accounting (dry-run
-in the testbed). Admin access (SSH, kube-apiserver, Vault) only through IAP.
-The validation storage VM and its private DNS zone come from the testbed's
-Terraform module.
+in the testbed). The observability backend (Prometheus, Loki, Grafana) runs
+on the host too, standing in for a central or managed one: Alloy and the SQL
+exporters in the cluster send it metrics and logs (tokens redacted). Admin
+access (SSH, kube-apiserver, Vault, Grafana) only through IAP. The validation
+storage VM and its private DNS zone come from the testbed's Terraform module.
 
 Edges carry no labels (Graphviz misplaces edge labels):
   solid = request/control, dashed = config (GitOps, secrets, certs, policy, DNS),
-  dotted = admin access (IAP), bold = data (bytes).
+  dotted = admin access (IAP), green dotted = telemetry, bold = data (bytes).
 
 Regenerate: make diagrams  (writes generated/reference_onprem_staging.png)
 """
@@ -29,6 +31,8 @@ from diagrams.onprem.security import Vault
 from diagrams.onprem.gitops import Argocd
 from diagrams.onprem.network import Traefik
 from diagrams.onprem.client import Users
+from diagrams.onprem.monitoring import Prometheus, Grafana
+from diagrams.onprem.logging import Loki
 from diagrams.generic.network import Firewall
 from diagrams.generic.storage import Storage
 from diagrams.programming.flowchart import Document
@@ -43,6 +47,11 @@ graph_attr = {
 }
 node_attr = {"fontsize": "11"}
 cluster_attr = {"margin": "30"}
+
+
+def telemetry():
+    return Edge(style="dotted", color="darkgreen")
+
 
 with Diagram(
     "DEP DLM — reference-onprem/staging (single node, kubeadm)",
@@ -73,9 +82,15 @@ with Diagram(
             my = MySQL("MySQL\n(FTS)")
             vault = Vault("Vault\n(TLS, K8s auth)")
 
+            with Cluster("Observability backend (host)", graph_attr=cluster_attr):
+                prom = Prometheus("Prometheus\n(remote write,\nalert rules)")
+                loki = Loki("Loki")
+                grafana = Grafana("Grafana\n(localhost)")
+
             with Cluster("kubeadm single node (Flannel, local-path)"):
                 argocd = Argocd("Argo CD")
                 traefik = Traefik("Traefik\n(hostPort 80)")
+                alloy = Deployment("Alloy\n(monitoring)")
 
                 with Cluster("namespace: dep-dlm-staging", graph_attr=cluster_attr):
                     gateway = Ingress("Gateway +\nHTTPRoute")
@@ -85,6 +100,7 @@ with Diagram(
                     fts = Deployment("FTS3")
                     opa = Deployment("OPA")
                     usage_reporter = Cronjob("Usage Reporter\n(daily)")
+                    exporters = Deployment("SQL exporters")
 
         with Cluster(
             "GCE VM: dep-dlm-onprem-validation-storage", graph_attr=cluster_attr
@@ -117,7 +133,14 @@ with Diagram(
     fts >> dest_rses
     source_rses >> Edge(style="bold") >> dest_rses
 
+    # Telemetry
+    exporters >> [pg, my]
+    alloy >> telemetry() >> [rucio_server, rucio_daemons, fts, exporters]
+    alloy >> telemetry() >> [prom, loki]
+    grafana >> telemetry() >> [prom, loki]
+
     # Admin access
     admin >> Edge(style="dotted") >> iap
     iap >> Edge(style="dotted") >> argocd
     iap >> Edge(style="dotted") >> vault
+    iap >> Edge(style="dotted") >> grafana

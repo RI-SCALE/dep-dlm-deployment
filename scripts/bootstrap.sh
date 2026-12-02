@@ -62,4 +62,16 @@ if [[ "$(yq '.gateway.controller // ""' "$ENV_FILE")" == "traefik" ]]; then
   envsubst '${TRAEFIK_CHART_VERSION}' < "${REPO_ROOT}/argocd/traefik.yaml.tmpl" | kubectl apply -f -
 fi
 
+if [[ "$(yq '.observability.collector // ""' "$ENV_FILE")" == "alloy" ]]; then
+  ALLOY_CHART_VERSION="${ALLOY_CHART_VERSION:-0.10.1}"   # as in the testbed
+  DEP_DLM_NAMESPACE="$(yq '.namespace' "$ENV_FILE")"
+  REMOTE_WRITE_URL="$(yq '.observability.remoteWriteUrl' "$ENV_FILE")"
+  LOKI_PUSH_URL="$(yq '.observability.lokiPushUrl' "$ENV_FILE")"
+  ENV_NAME="$ENV_PATH"
+  export ALLOY_CHART_VERSION DEP_DLM_NAMESPACE REMOTE_WRITE_URL LOKI_PUSH_URL ENV_NAME
+  # shellcheck disable=SC2016  # literal variable names for envsubst
+  envsubst '${ALLOY_CHART_VERSION} ${DEP_DLM_NAMESPACE} ${REMOTE_WRITE_URL} ${LOKI_PUSH_URL} ${ENV_NAME}' \
+    < "${REPO_ROOT}/argocd/alloy.yaml.tmpl" | kubectl apply -f -
+fi
+
 echo "==> Done. Watch: kubectl -n argocd get applications -w"

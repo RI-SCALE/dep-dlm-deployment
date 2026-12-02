@@ -13,6 +13,16 @@ TUNNEL    = terraform/scripts/with-iap-tunnel.sh $(NODE_ARGS)
 
 ONPREM_E2E = $(call testbed_e2e,onprem,terraform/environments/onprem/infra)
 
+# With observability.collector: alloy, also the testbed's test_observability.py
+# against the node's backend, after the transfers (it checks a rule metric).
+# OBS_ENV on the command line overrides the testbed's GMP choice for GITOPS_ENV=staging.
+ONPREM_ENV_FILE := environments/reference-onprem/staging/env.yaml
+ifeq ($(shell yq '.observability.collector // ""' $(ONPREM_ENV_FILE)),alloy)
+ONPREM_PROM_URL = $(patsubst %/api/v1/write,%,$(shell yq '.observability.remoteWriteUrl' $(ONPREM_ENV_FILE)))
+ONPREM_LOKI_URL = $(patsubst %/loki/api/v1/push,%,$(shell yq '.observability.lokiPushUrl' $(ONPREM_ENV_FILE)))
+ONPREM_OBS_STEP = ; $(ONPREM_E2E) test-observability OBS_ENV="PROMETHEUS_URL=$(ONPREM_PROM_URL) LOKI_URL=$(ONPREM_LOKI_URL)"
+endif
+
 .PHONY: onprem-kubeconfig
 onprem-kubeconfig: ## Fetch the node's kubeconfig (.kube/config-onprem) and cluster CA via IAP
 	terraform/scripts/fetch-kubeconfig.sh $(NODE_ARGS) $(KUBE_DIR)
@@ -64,4 +74,4 @@ onprem-e2e: ## Run the testbed's E2E (init, transfers, deletion) against the on-
 	@[ -n "$(OIDC_CLIENT_SECRET)" ] || { echo "ERROR: OIDC_CLIENT_SECRET must be set" >&2; exit 1; }
 	mkdir -p $(TESTBED)/.kube
 	cp $(ONPREM_KUBECONFIG) $(TESTBED)/.kube/config-onprem
-	$(TUNNEL) 6443 16443 -- env KUBECONFIG=$(ONPREM_KUBECONFIG) bash -ec '$(USERPASS_CFG_CMD); $(call e2e_steps,$(ONPREM_E2E))'
+	$(TUNNEL) 6443 16443 -- env KUBECONFIG=$(ONPREM_KUBECONFIG) bash -ec '$(USERPASS_CFG_CMD); $(call e2e_steps,$(ONPREM_E2E))$(ONPREM_OBS_STEP)'

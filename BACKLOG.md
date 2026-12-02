@@ -1,14 +1,12 @@
 # Backlog
 
-## Observability on premise
+## Alerting
 
-Enable the `observability` chart on `reference-onprem/staging`, as on GKE.
+Prometheus on the node evaluates the chart's alert rules, but nothing is
+notified. Add Alertmanager with the RI's channel (mail, Mattermost, ...) once
+one exists; on GKE the alert policies live in Cloud Monitoring (Terraform).
 
-- Seed `rucio-db-dsn` and `fts-db-dsn` in Vault
-- Metrics storage on the node (local PV) with retention
-- Grafana via Traefik or port-forward; document in `docs/single-node.md`
-
-Done when the on-premise E2E is green with observability enabled.
+Done when a firing test alert reaches the channel.
 
 ## TLS and certificate renewal
 
@@ -27,6 +25,7 @@ needing no manual steps.
 ## Backups on premise
 
 Back up the host PostgreSQL (Rucio catalogue), MySQL (FTS) and Vault
-(snapshots, unseal keys); GKE relies on Cloud SQL backups.
+(snapshots, unseal keys); GKE relies on Cloud SQL backups. Prometheus and
+Loki data on the node are not backed up.
 
 Done when a restore is documented and tested once.

@@ -191,6 +191,12 @@ resource "google_compute_instance" "this" {
       vault_hcl = templatefile("${path.module}/templates/vault.hcl.tftpl", {
         internal_ip = google_compute_address.internal.address
       })
+      prometheus_version      = var.prometheus_version
+      prometheus_retention    = var.prometheus_retention
+      loki_version            = var.loki_version
+      loki_retention          = var.loki_retention
+      grafana_version         = var.grafana_version
+      observability_files_url = var.observability_files_url
     })
   }
 

@@ -33,6 +33,11 @@ gateway:
       service: rucio-server
       port: 80
 
-# GMP PodMonitorings are GKE-only.
 observability:
-  enabled: false
+  enabled: true
+  alerts:     { enabled: false }   # rules live on the external Prometheus (host)
+  dashboards: { enabled: false }   # provisioned in the external Grafana (host)
+  exporters:
+    fts:   { dsnSecret: { name: dep-dlm-config, key: fts-db-dsn } }
+    rucio: { dsnSecret: { name: dep-dlm-config, key: rucio-db-dsn } }
+  gmp: { enabled: false }

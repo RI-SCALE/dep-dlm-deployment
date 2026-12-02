@@ -15,10 +15,10 @@ same thing for a partner's own machine.
 | | Reference | Notes |
 |---|---|---|
 | OS | Ubuntu 24.04 LTS | any distro with containerd and the pkgs.k8s.io repos |
-| Size | 4 vCPU, 16 GB RAM, 100 GB disk (`e2-standard-4`) | Rucio, FTS, OPA, both databases and Vault |
+| Size | 4 vCPU, 16 GB RAM, 100 GB disk (`e2-standard-4`) | Rucio, FTS, OPA, both databases, Vault and the observability backend |
 | Inbound, public | TCP 80 (Gateway, Rucio) | 443 once public TLS is added (testbed runbook 08) |
 | Inbound, admins only | 22, 6443 (kube-apiserver), 8200 (Vault) | IAP on GCP; VPN or bastion on premise |
-| Inbound, pods and node subnet | 5432 (PostgreSQL), 3306 (MySQL), 8200 (Vault) | pods reach them on the node IP |
+| Inbound, pods and node subnet | 5432 (PostgreSQL), 3306 (MySQL), 8200 (Vault), 9090 (Prometheus), 3100 (Loki) | pods reach them on the node IP |
 
 ### Versions
 
@@ -30,6 +30,8 @@ same thing for a partner's own machine.
 | Gateway API CRDs (standard) | `v1.5.1` | `gateway_api_version` (Traefik v3.7 needs TLSRoute v1) |
 | Traefik chart | `42.4.0` | `TRAEFIK_CHART_VERSION` in `scripts/bootstrap.sh` |
 | PostgreSQL, MySQL, Vault | distro / HashiCorp apt packages | startup script |
+| Prometheus, Loki, Grafana | `3.1.0`, `3.3.2`, `11.4.0` | `prometheus_version`, `loki_version`, `grafana_version` |
+| Alloy chart | `0.10.1` | `ALLOY_CHART_VERSION` in `scripts/bootstrap.sh` |
 
 ### Steps
 
@@ -73,7 +75,8 @@ Commands are condensed from the startup script; run them as root.
    With `gateway.controller: traefik` in `env.yaml`, bootstrap also applies
    `argocd/traefik.yaml.tmpl`: a DaemonSet on hostPort 80, no Service,
    GatewayClass `traefik`. The chart's Gateway listens on 8000 (Traefik's
-   `web` entryPoint).
+   `web` entryPoint). With `observability.collector: alloy`, it also applies
+   `argocd/alloy.yaml.tmpl` (see [Observability](#observability)).
 
 On GCP: `make tf-apply TF_ENV=onprem/infra`, `make onprem-vault-init`,
 `make onprem-vault-apply`, `make onprem-smoke-test`, then bootstrap
@@ -85,6 +88,25 @@ In `environments/<ri>/<stage>/values.yaml`: `secretStore.vault.server`
 (`https://<node IP>:8200`), `caBundle` (base64 of the CA), the KV keys
 `secrets.certsKey`, `secrets.configKey` and the
 Gateway `routes[].hostname`.
+
+### Observability
+
+The node also runs the observability backend, standing in for a central or
+managed one: Prometheus (remote-write receiver, the chart's alert rules),
+Loki and Grafana, 15 days retention each. In the cluster, the chart's SQL
+exporters and Alloy send metrics and logs there; Alloy redacts bearer tokens
+and JWTs first (the rucio-server access log carries them). Alerts show in
+Prometheus; there is no Alertmanager yet.
+
+Grafana listens on localhost only:
+
+```bash
+gcloud compute ssh <vm> --zone <zone> --tunnel-through-iap -- -L 3000:localhost:3000
+```
+
+Then open http://localhost:3000 and change the admin password on first login.
+A partner with its own backend points `observability.remoteWriteUrl` and
+`lokiPushUrl` in `env.yaml` at it and skips the node's stack.
 
 ## 2. Configuration
 
@@ -144,4 +166,4 @@ restoring the backup.
 
 After any reboot: unseal Vault (the reference does it on boot), wait for
 the node to be Ready, check that the Application is Synced and Healthy,
-restore OPA's policy (row above), then `curl http://<host>/ping`.
+then `curl http://<host>/ping`. OPA reloads its policy bundle on start.

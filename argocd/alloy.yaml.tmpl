@@ -1,0 +1,184 @@
+# Telemetry collector for clusters whose observability backend is outside the
+# cluster (on-premise reference: Prometheus and Loki on the node). Scrapes the
+# same targets as the GKE PodMonitorings and remote-writes them; ships the
+# dep-dlm pods' logs to Loki with bearer tokens and JWTs redacted (the
+# rucio-server access log carries them). Job names as the GKE PodMonitorings
+# (rucio-server, rucio-daemons, fts, rucio-db) and log labels as in the
+# testbed, so its test_observability.py runs unchanged.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: alloy
+  namespace: argocd
+  finalizers: [ resources-finalizer.argocd.argoproj.io ]
+spec:
+  project: default
+  source:
+    repoURL: https://grafana.github.io/helm-charts
+    chart: alloy
+    targetRevision: ${ALLOY_CHART_VERSION}
+    helm:
+      values: |
+        fullnameOverride: alloy
+        controller: { type: deployment, replicas: 1 }   # one scraper, no duplicate series
+        alloy:
+          configMap:
+            content: |
+              discovery.kubernetes "pods" {
+                role = "pod"
+                namespaces { names = ["${DEP_DLM_NAMESPACE}"] }
+              }
+
+              // ── Metrics ──────────────────────────────────────────────────────
+              // rucio-server: app=rucio-server, port 80, /metrics/
+              discovery.relabel "rucio_server" {
+                targets = discovery.kubernetes.pods.targets
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_label_app"]
+                  regex         = "rucio-server"
+                  action        = "keep"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_container_port_number"]
+                  regex         = "80"
+                  action        = "keep"
+                }
+                rule {
+                  target_label = "__metrics_path__"
+                  replacement  = "/metrics/"
+                }
+                rule {
+                  target_label = "job"
+                  replacement  = "rucio-server"
+                }
+              }
+
+              // rucio-daemons: label rucio-daemon present, port "metrics"
+              discovery.relabel "rucio_daemons" {
+                targets = discovery.kubernetes.pods.targets
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_label_rucio_daemon"]
+                  regex         = ".+"
+                  action        = "keep"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_container_port_name"]
+                  regex         = "metrics"
+                  action        = "keep"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_label_rucio_daemon"]
+                  target_label  = "daemon"
+                }
+                rule {
+                  target_label = "job"
+                  replacement  = "rucio-daemons"
+                }
+              }
+
+              // SQL exporters: app=fts-exporter -> job fts, app=rucio-db-exporter -> job rucio-db
+              discovery.relabel "exporters" {
+                targets = discovery.kubernetes.pods.targets
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_label_app"]
+                  regex         = "fts-exporter|rucio-db-exporter"
+                  action        = "keep"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_container_port_name"]
+                  regex         = "metrics"
+                  action        = "keep"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_label_app"]
+                  regex         = "(.+)-exporter"
+                  target_label  = "job"
+                }
+              }
+
+              // common labels
+              discovery.relabel "common" {
+                targets = concat(
+                  discovery.relabel.rucio_server.output,
+                  discovery.relabel.rucio_daemons.output,
+                  discovery.relabel.exporters.output,
+                )
+                rule {
+                  source_labels = ["__meta_kubernetes_namespace"]
+                  target_label  = "namespace"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_name"]
+                  target_label  = "pod"
+                }
+              }
+
+              prometheus.scrape "dep_dlm" {
+                targets         = discovery.relabel.common.output
+                scrape_interval = "30s"
+                forward_to      = [prometheus.remote_write.backend.receiver]
+              }
+
+              prometheus.remote_write "backend" {
+                endpoint { url = "${REMOTE_WRITE_URL}" }
+                external_labels = { environment = "${ENV_NAME}" }
+              }
+
+              // ── Logs: the testbed's pipeline, plus token redaction ──────────
+              discovery.relabel "logs" {
+                targets = discovery.kubernetes.pods.targets
+                // service = pod label "app", else app.kubernetes.io/name, else container
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_container_name"]
+                  target_label  = "service"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+                  regex         = "(.+)"
+                  target_label  = "service"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_label_app"]
+                  regex         = "(.+)"
+                  target_label  = "service"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_namespace"]
+                  target_label  = "namespace"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_name"]
+                  target_label  = "pod"
+                }
+                rule {
+                  source_labels = ["__meta_kubernetes_pod_container_name"]
+                  target_label  = "container"
+                }
+              }
+
+              loki.source.kubernetes "pods" {
+                targets    = discovery.relabel.logs.output
+                forward_to = [loki.process.redact.receiver]
+              }
+
+              loki.process "redact" {
+                forward_to = [loki.write.backend.receiver]
+                // Authorization headers and any JWT (OIDC access/ID tokens)
+                stage.replace {
+                  expression = "(?i)bearer\\s+([A-Za-z0-9._~+/=-]+)"
+                  replace    = "<redacted>"
+                }
+                stage.replace {
+                  expression = "(eyJ[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]*)"
+                  replace    = "<redacted-jwt>"
+                }
+              }
+
+              loki.write "backend" {
+                endpoint { url = "${LOKI_PUSH_URL}" }
+                external_labels = { environment = "${ENV_NAME}" }
+              }
+  destination: { server: https://kubernetes.default.svc, namespace: monitoring }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [ CreateNamespace=true, ServerSideApply=true ]

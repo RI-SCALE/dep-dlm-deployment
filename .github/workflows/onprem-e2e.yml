@@ -234,6 +234,7 @@ jobs:
           kubectl -n argocd wait app/"$APP" --for=jsonpath='{.status.health.status}'=Healthy --timeout=15m
           kubectl -n "$NS" rollout status deploy/opa --timeout=5m   # policy bundle assembled by init containers
           kubectl -n argocd wait app/traefik --for=jsonpath='{.status.health.status}'=Healthy --timeout=10m
+          kubectl -n argocd wait app/alloy --for=jsonpath='{.status.health.status}'=Healthy --timeout=10m
           kubectl -n "$NS" wait gateway --all --for=condition=Programmed --timeout=5m
 
       - name: Rucio through the Gateway

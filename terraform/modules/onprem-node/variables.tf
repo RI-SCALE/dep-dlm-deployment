@@ -129,3 +129,39 @@ variable "gateway_api_version" {
   type        = string
   default     = "v1.5.1" # Traefik v3.7 needs TLSRoute v1 (Standard since v1.5)
 }
+
+variable "prometheus_version" {
+  description = "Prometheus release on the node (observability backend)"
+  type        = string
+  default     = "3.1.0" # as in kube-prometheus-stack 68.4.0 (testbed)
+}
+
+variable "prometheus_retention" {
+  description = "Prometheus TSDB retention on the node"
+  type        = string
+  default     = "15d"
+}
+
+variable "loki_version" {
+  description = "Loki release on the node (observability backend)"
+  type        = string
+  default     = "3.3.2" # as in the loki chart 6.24.0 (testbed)
+}
+
+variable "loki_retention" {
+  description = "Loki log retention on the node"
+  type        = string
+  default     = "360h" # 15 days
+}
+
+variable "grafana_version" {
+  description = "Grafana apt package version on the node"
+  type        = string
+  default     = "11.4.0"
+}
+
+variable "observability_files_url" {
+  description = "Base URL of the observability chart's files/ (alerts.yml, dashboards), pinned to a release"
+  type        = string
+  default     = "https://raw.githubusercontent.com/RI-SCALE/dep-dlm-helm-charts/v0.2.1/charts/observability/files"
+}
