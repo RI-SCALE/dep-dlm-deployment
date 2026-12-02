@@ -1,12 +1,14 @@
 # Promotion record
 
 Each release (`vX.Y.Z`, pinned as `baseRevision`) records what it was promoted from:
-a `- Testbed:`, a `- Components:` and an `- Evidence:` line (E2E run links) under its heading. The
-Release workflow checks all three lines and publishes them as the release notes.
+a `- Testbed:`, a `- Components:` (images, charts, usage reporter, OPA policy
+bundle, Rucio fork commit) and an `- Evidence:` line (E2E run links) under its
+heading. The Release workflow checks all three lines and publishes them as the
+release notes.
 
 ## Unreleased
-- Testbed: dep-dlm-testbed `v0.3.0` (`make sync`)
-- Components: dep-dlm-containers v0.2.0, dep-dlm-helm-charts v0.2.1, dep-dlm-usage-reporter v0.4.1
+- Testbed: dep-dlm-testbed `v0.3.0` (`f5b7e55`, `make sync`)
+- Components: dep-dlm-containers v0.2.0, dep-dlm-helm-charts v0.2.1, dep-dlm-usage-reporter v0.4.1, rucio-opa-policy-package v0.2.2, RI-SCALE/rucio-helm-charts `e69bb891a7045d64ec0fb72198ce7e502fed83a3`
 - Evidence: [on-premise E2E, ls-aai-dev/managed](TODO) · [ls-aai-dev/unmanaged](TODO) · [egi-dev/unmanaged](TODO)
 
 ## v0.2.0
