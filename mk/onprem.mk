@@ -75,3 +75,8 @@ onprem-e2e: ## Run the testbed's E2E (init, transfers, deletion) against the on-
 	mkdir -p $(TESTBED)/.kube
 	cp $(ONPREM_KUBECONFIG) $(TESTBED)/.kube/config-onprem
 	$(TUNNEL) 6443 16443 -- env KUBECONFIG=$(ONPREM_KUBECONFIG) bash -ec '$(USERPASS_CFG_CMD); $(call e2e_steps,$(ONPREM_E2E))$(ONPREM_OBS_STEP)'
+
+.PHONY: onprem-grafana
+onprem-grafana: ## Open the node's Grafana through IAP on http://localhost:3000 (Ctrl-C to stop)
+	@echo "Grafana: http://localhost:3000 (admin/admin on first login, then change it)"
+	$(TUNNEL) 3000 3000 -- sleep infinity

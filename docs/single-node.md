@@ -98,13 +98,10 @@ exporters and Alloy send metrics and logs there; Alloy redacts bearer tokens
 and JWTs first (the rucio-server access log carries them). Alerts show in
 Prometheus; there is no Alertmanager yet.
 
-Grafana listens on localhost only:
+Grafana listens on localhost only: on GCP, `make onprem-grafana` opens it on
+http://localhost:3000 through IAP; elsewhere, an SSH tunnel to port 3000.
+Change the admin password on first login.
 
-```bash
-gcloud compute ssh <vm> --zone <zone> --tunnel-through-iap -- -L 3000:localhost:3000
-```
-
-Then open http://localhost:3000 and change the admin password on first login.
 A partner with its own backend points `observability.remoteWriteUrl` and
 `lokiPushUrl` in `env.yaml` at it and skips the node's stack.
 
