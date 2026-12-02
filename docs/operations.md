@@ -9,7 +9,6 @@ flowchart LR
   w3["wave -3<br/>ClusterSecretStore"] --> w2["wave -2<br/>ExternalSecrets<br/>dep-dlm-certs, dep-dlm-config<br/>+ ConfigMaps"]
   w2 --> w1["wave -1 (Sync hook)<br/>rucio-bootstrap-db Job"]
   w1 --> w0["wave 0<br/>rucio-server, rucio-daemons,<br/>FTS, OPA, usage reporter,<br/>observability"]
-  w0 --> post["PostSync hook<br/>opa-init Job<br/>(authz.rego + ODRL data)"]
 ```
 
 | Wave | Resources |
@@ -18,7 +17,6 @@ flowchart LR
 | -2 | ExternalSecrets `dep-dlm-certs`, `dep-dlm-config`; ConfigMaps |
 | -1 | `rucio-bootstrap-db` Job (Sync hook; waits for the database in `server.cfg`'s `[database] default`) |
 | 0 | rucio-server, rucio-daemons, FTS, OPA, usage reporter (CronJob), observability |
-| PostSync | `opa-init` Job (pushes authz.rego and ODRL data) |
 
 ## First sync
 

@@ -5,9 +5,8 @@
 #   Secret     dep-dlm-certs     host certificates and CA bundle
 #   Secret     dep-dlm-config    server.cfg, alembic.ini, idpsecrets.json,
 #                                fts3config, fts3restconfig, ... (see README)
-#   ConfigMap  dep-dlm-patches   Rucio/FTS patches (the OPA policy package is in the image)
-#   ConfigMap  dep-dlm-scripts   bootstrap-db.py, ingest_policies.py
-#   ConfigMap  dep-dlm-fts-config, opa-evaluator, opa-policies
+#   ConfigMap  dep-dlm-patches   Rucio and FTS patches
+#   ConfigMap  opa-policy-data   ODRL and vo/policy data, assembled into the OPA bundle
 
 # ── Secrets ─────────────────────────────────────────────────────────────────
 secretStore:
@@ -36,11 +35,7 @@ secrets:
 # ── One-shot jobs ───────────────────────────────────────────────────────────
 bootstrapDb:
   enabled: true
-  image: { repository: ghcr.io/ri-scale/dep-dlm-containers/rucio-server, tag: "41.2.1-dep.0.1.0" }
-
-opaInit:
-  enabled: true
-  image: { repository: python, tag: "3.12-slim" }   # verify: ingest_policies.py imports
+  image: { repository: ghcr.io/ri-scale/dep-dlm-containers/rucio-server, tag: "41.2.1-dep.0.2.0" }
 
 # ── Public endpoint (GKE Gateway; on premise brings its own ingress) ────────
 gateway:
@@ -59,7 +54,7 @@ rucio-server:
   enabled: true
   fullnameOverride: rucio-server
   replicaCount: 1
-  image: { repository: ghcr.io/ri-scale/dep-dlm-containers/rucio-server, tag: 41.2.1-dep.0.1.0, pullPolicy: IfNotPresent }
+  image: { repository: ghcr.io/ri-scale/dep-dlm-containers/rucio-server, tag: 41.2.1-dep.0.2.0, pullPolicy: IfNotPresent }
   useSSL: false
   service: { type: ClusterIP, port: 80, targetPort: 80 }
   useDeprecatedImplicitSecrets: false
@@ -102,7 +97,7 @@ rucio-server:
 rucio-daemons:
   enabled: true
   fullnameOverride: rucio-daemons
-  image: { repository: ghcr.io/ri-scale/dep-dlm-containers/rucio-daemons, tag: 41.2.1-dep.0.1.0, pullPolicy: IfNotPresent }
+  image: { repository: ghcr.io/ri-scale/dep-dlm-containers/rucio-daemons, tag: 41.2.1-dep.0.2.0, pullPolicy: IfNotPresent }
   useDeprecatedImplicitSecrets: false
   config:
     conveyor:
@@ -141,7 +136,7 @@ rucio-daemons:
 fts:
   enabled: true
   fullnameOverride: fts
-  image: { repository: ghcr.io/ri-scale/dep-dlm-containers/fts, tag: 3.14.4-dep.0.1.0 }
+  image: { repository: ghcr.io/ri-scale/dep-dlm-containers/fts, tag: 3.14.4-dep.0.2.0 }
   ftsdb: { enabled: false }        # external MySQL, configured in fts3config
   env:
     - { name: REQUESTS_CA_BUNDLE, value: /etc/pki/tls/certs/ca-bundle.crt }
@@ -163,7 +158,6 @@ fts:
           - { key: fts3config,           path: fts3config,           mode: 0644 }
           - { key: fts3restconfig,       path: fts3restconfig,       mode: 0644 }
           - { key: docker-entrypoint.sh, path: docker-entrypoint.sh, mode: 0755 }
-    - { name: fts-config, configMap: { name: dep-dlm-fts-config } }
     - { name: patches,    configMap: { name: dep-dlm-patches } }
   volumeMounts:
     - { name: certs,      mountPath: /etc/grid-security/hostcert.pem, subPath: hostcert.pem }
@@ -174,7 +168,6 @@ fts:
     - { name: config,     mountPath: /etc/fts3/fts3config,     subPath: fts3config }
     - { name: config,     mountPath: /etc/fts3/fts3restconfig, subPath: fts3restconfig }
     - { name: config,     mountPath: /docker-entrypoint.sh,    subPath: docker-entrypoint.sh }
-    - { name: fts-config, mountPath: /etc/gfal2.d/http_plugin.conf, subPath: gfal2_http_plugin.conf }
     - { name: patches,    mountPath: /tmp/fts-rest-flask/src/fts3rest/fts3rest/config/middleware.py,               subPath: fts--middleware.py }
     - { name: patches,    mountPath: /tmp/fts-rest-flask/src/fts3rest/fts3rest/lib/openidconnect.py,               subPath: fts--openidconnect.py }
     - { name: patches,    mountPath: /tmp/fts-rest-flask/src/fts3rest/fts3rest/lib/JobBuilder.py,                  subPath: fts--JobBuilder.py }
@@ -190,10 +183,8 @@ opa:
   resources:
     requests: { cpu: 50m, memory: 64Mi }
     limits:   { memory: 256Mi }
-  # ODRL evaluator loaded at start-up (its modules are cyclic; see the testbed).
-  extraArgs: [ "--ignore=..*", /policies/dep ]
-  volumes:      [ { name: evaluator, configMap: { name: opa-evaluator } } ]
-  volumeMounts: [ { name: evaluator, mountPath: /policies/dep, readOnly: true } ]
+  policyBundle: { enabled: true, version: v0.2.2 }
+  policyData:   { existingConfigMap: opa-policy-data }
 
 observability:
   enabled: false

@@ -136,7 +136,6 @@ restoring the backup.
 |---|---|---|
 | DEP DLM release | Set `baseRevision` in `env.yaml` to the new tag (README, *Promoting a testbed commit*); Argo CD syncs | Set `baseRevision` back to the previous tag; restore the databases if the release migrated a schema |
 | Config or certificates | Update the store (`make onprem-vault-apply`, or `vault kv put`). ESO refreshes the Secret, but subPath mounts don't update, so restart: `kubectl -n <ns> rollout restart deploy` | `vault kv rollback -mount=secret -version=<n> <key>`, then the same restart |
-| OPA restart (any of the above) | OPA loses its policy until the `opa-init` PostSync hook runs: sync the Application, or `make opa-ingest ENV=<ri>/<stage>` | n/a |
 | Kubernetes minor (one at a time) | `apt-mark unhold kubeadm`, install `1.<n+1>`, `kubeadm upgrade plan`, `kubeadm upgrade apply v1.<n+1>.x`, then kubelet and kubectl, `systemctl restart kubelet`, hold again; keep the devcontainer's kubectl within one minor | Not supported by kubeadm: restore from the etcd snapshot or rebuild the node and bootstrap again (the state lives in git, the databases and Vault) |
 | Gateway API or Traefik | Apply the new `standard-install.yaml` server-side; bump `TRAEFIK_CHART_VERSION` and re-run bootstrap. Check Traefik's required Gateway API version first | Re-apply the previous versions |
 | OS packages | `apt-get upgrade` (Kubernetes packages are held); reboot if needed | Package downgrade from the apt cache |

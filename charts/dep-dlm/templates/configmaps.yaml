@@ -1,17 +1,14 @@
 {{- /*
   Non-sensitive files copied into files/ from a validated dep-dlm-testbed
   commit by `make sync` (scripts/sync-from-testbed.sh).
-  Globs, prefixes and separators are the testbed's own (testbed-patches,
-  testbed-scripts, opa-evaluator, opa-policies-cm), so the keys are identical
-  to the testbed's. Only what the deployment mounts is selected: no teapot
-  patches, no sandbox scripts (init-testbed, keycloak, vault seeding, ...).
+  dep-dlm-patches uses the testbed's glob, prefix and separator, so its keys
+  match the testbed's. opa-policy-data holds the per-environment OPA data
+  the opa chart's assemble-bundle init container places into the policy
+  bundle; its keys are data paths ("dep.odrl.json" -> dep/odrl/data.json).
+  The policy itself comes from the rucio-opa-policy-package bundle.
 */}}
 {{- $configMaps := list
-  (dict "name" "dep-dlm-patches"    "glob" "files/patches/{rucio,fts}/**"                         "prefix" "files/patches/" "sep" "--")
-  (dict "name" "dep-dlm-scripts"    "glob" "files/scripts/{ingest_policies.py,rucio/bootstrap-db.py}" "prefix" "files/scripts/" "sep" "--")
-  (dict "name" "dep-dlm-fts-config" "glob" "files/configs/fts/gfal2_http_plugin.conf"             "prefix" "files/configs/fts/" "sep" "--")
-  (dict "name" "opa-evaluator"      "glob" "files/configs/opa/vendor/opa-ri-scale/dep/**.rego"    "prefix" "files/configs/opa/vendor/opa-ri-scale/dep/" "sep" "__")
-  (dict "name" "opa-policies"       "glob" "files/configs/opa/{authz.rego,odrl/*.json}"           "prefix" "files/configs/opa/" "sep" "__")
+  (dict "name" "dep-dlm-patches" "glob" "files/patches/{rucio,fts}/**" "prefix" "files/patches/" "sep" "--")
 }}
 {{- range $cm := $configMaps }}
 ---
@@ -24,4 +21,19 @@ metadata:
     argocd.argoproj.io/sync-wave: "-2"
 data:
 {{- include "dep-dlm.filesData" (list $ $cm.glob $cm.prefix $cm.sep) }}
+{{- end }}
+{{- if index .Values "opa" "enabled" }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: opa-policy-data
+  labels: {{- include "dep-dlm.labels" . | nindent 4 }}
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+data:
+  dep.odrl.json: |-
+{{ .Files.Get "files/configs/opa/odrl/data.json" | indent 4 }}
+  vo.policy.json: |-
+{{ .Files.Get "files/configs/opa/vo-policy.json" | indent 4 }}
 {{- end }}

@@ -30,7 +30,7 @@ dependencies:
     repository: "oci://ghcr.io/ri-scale/charts/dep-dlm"
     condition: fts.enabled
   - name: opa
-    version: "0.1.0"
+    version: "0.2.1"
     repository: "oci://ghcr.io/ri-scale/charts/dep-dlm"
     condition: opa.enabled
   - name: observability
