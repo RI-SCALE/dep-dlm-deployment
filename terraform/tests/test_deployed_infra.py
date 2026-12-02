@@ -6,8 +6,8 @@ Run with the kube-apiserver tunnel open (make onprem-smoke-test does both):
 
 Everything comes from `terraform output -json`. The checks run as one-shot
 pods, so they use the same network path Rucio, FTS and External Secrets
-use: pod -> node IP for PostgreSQL, MySQL and Vault, and cluster DNS
-(CoreDNS hosts entry) for the validation storage.
+use: pod -> node IP for PostgreSQL, MySQL, Vault, Prometheus and Loki, and
+cluster DNS (CoreDNS hosts entry) for the validation storage.
 Requires: pip install pytest
 """
 
@@ -155,6 +155,27 @@ def test_vault_initialised_and_unsealed(tf_outputs):
     )
     assert logs.strip() == "200", (
         f"Vault health returned {logs.strip()} (501: run make onprem-vault-init; 503: sealed)"
+    )
+
+
+@pytest.mark.parametrize(
+    "port,path", [(9090, "/-/ready"), (3100, "/ready")], ids=["prometheus", "loki"]
+)
+def test_observability_backend_ready(tf_outputs, port, path):
+    # The node's backend (startup script); Alloy remote-writes and pushes here.
+    logs = _run_pod(
+        f"smoke-obs-{port}",
+        "curlimages/curl:8.11.1",
+        "curl",
+        "-s",
+        "-o",
+        "/dev/null",
+        "-w",
+        "%{http_code}",
+        f"http://{tf_outputs['rucio_database_host']}:{port}{path}",
+    )
+    assert logs.strip() == "200", (
+        f"{path} on :{port} returned {logs.strip() or 'no response'}"
     )
 
 
