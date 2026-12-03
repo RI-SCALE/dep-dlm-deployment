@@ -40,6 +40,6 @@ dependencies:
     condition: observability.enabled
   - name: dep-dlm-usage-reporter
     alias: usage-reporter
-    version: "0.4.1"
+    version: "0.5.0"
     repository: "oci://ghcr.io/ri-scale/charts"
     condition: usage-reporter.enabled
