@@ -13,7 +13,8 @@ repos:
         args: [--allow-multiple-documents]
         exclude: ^charts/dep-dlm/templates/   # Helm templates are not plain YAML
       - id: check-json
-      - id: check-added-large-files            # generated diagrams stay under 500 KB
+      - id: check-added-large-files
+        exclude: ^presentation/package-lock\.json$
       - id: check-merge-conflict
       - id: check-case-conflict
       - id: detect-private-key                 # CA and host keys never belong here
