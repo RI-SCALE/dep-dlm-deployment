@@ -124,7 +124,7 @@ resource "google_secret_manager_secret_version" "valstorage_certs" {
 }
 
 module "validation_storage" {
-  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/validation-storage?ref=a5af379b7c47d353e7b1ff30700ad26c7b5105c1"
+  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/validation-storage?ref=f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a"
 
   project_id            = var.project_id
   region                = var.region
@@ -145,6 +145,7 @@ module "validation_storage" {
   teapot_idp_name   = var.teapot_idp_name
   teapot_audiences  = var.teapot_audiences
   teapot_extra_subs = var.teapot_extra_subs
+  scope_profile     = var.scope_profile
 
   labels = {
     environment = var.environment

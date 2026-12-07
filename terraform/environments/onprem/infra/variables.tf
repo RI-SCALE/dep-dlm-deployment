@@ -65,3 +65,8 @@ variable "teapot_extra_subs" {
   type        = list(string)
   default     = []
 }
+
+variable "scope_profile" {
+  description = "IdP profile: egi-dev or ls-aai-dev"
+  type        = string
+}

@@ -38,7 +38,7 @@ locals {
 # Own VPC, subnet, secondary ranges and private services access: a second
 # GKE cluster cannot share the testbed's staging ranges.
 module "networking" {
-  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/networking?ref=65d026189fb6c2475a44d751b03d54821e2dffa3"
+  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/networking?ref=f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a"
 
   project_id  = var.project_id
   region      = var.region
@@ -46,7 +46,7 @@ module "networking" {
 }
 
 module "kubernetes" {
-  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/kubernetes?ref=65d026189fb6c2475a44d751b03d54821e2dffa3"
+  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/kubernetes?ref=f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a"
 
   project_id          = var.project_id
   zone                = local.zone
@@ -59,7 +59,7 @@ module "kubernetes" {
 }
 
 module "rucio_database" {
-  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/database-postgres?ref=65d026189fb6c2475a44d751b03d54821e2dffa3"
+  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/database-postgres?ref=f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a"
 
   project_id          = var.project_id
   region              = var.region
@@ -74,7 +74,7 @@ module "rucio_database" {
 }
 
 module "fts_database" {
-  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/database-mysql?ref=65d026189fb6c2475a44d751b03d54821e2dffa3"
+  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/database-mysql?ref=f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a"
 
   project_id          = var.project_id
   region              = var.region
@@ -87,7 +87,7 @@ module "fts_database" {
 }
 
 module "secrets" {
-  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/secrets?ref=65d026189fb6c2475a44d751b03d54821e2dffa3"
+  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/secrets?ref=f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a"
 
   project_id                = var.project_id
   name_prefix               = local.name_prefix
@@ -124,7 +124,7 @@ resource "google_dns_managed_zone" "internal" {
 }
 
 module "validation_storage" {
-  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/validation-storage?ref=65d026189fb6c2475a44d751b03d54821e2dffa3"
+  source = "git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/validation-storage?ref=f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a"
 
   project_id            = var.project_id
   region                = var.region
@@ -142,6 +142,7 @@ module "validation_storage" {
   teapot_idp_name   = var.teapot_idp_name
   teapot_audiences  = var.teapot_audiences
   teapot_extra_subs = var.teapot_extra_subs
+  scope_profile     = var.scope_profile
 
   repo_root = local.testbed
 

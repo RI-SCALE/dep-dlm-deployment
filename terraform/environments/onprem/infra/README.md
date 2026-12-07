@@ -24,7 +24,7 @@ access: [terraform/README.md](../../../README.md).
 | ---- | ------ | ------- |
 | <a name="module_networking"></a> [networking](#module\_networking) | ../../../modules/networking | n/a |
 | <a name="module_node"></a> [node](#module\_node) | ../../../modules/onprem-node | n/a |
-| <a name="module_validation_storage"></a> [validation\_storage](#module\_validation\_storage) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/validation-storage | a5af379b7c47d353e7b1ff30700ad26c7b5105c1 |
+| <a name="module_validation_storage"></a> [validation\_storage](#module\_validation\_storage) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/validation-storage | f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a |
 
 ## Resources
 
@@ -44,6 +44,7 @@ access: [terraform/README.md](../../../README.md).
 | <a name="input_oidc_issuer_name"></a> [oidc\_issuer\_name](#input\_oidc\_issuer\_name) | Short label for oidc\_issuer (egi-checkin-dev, lsaai-dev) | `string` | n/a | yes |
 | <a name="input_project_id"></a> [project\_id](#input\_project\_id) | Testbed staging project (testbed bootstrap output project\_ids.staging) | `string` | n/a | yes |
 | <a name="input_region"></a> [region](#input\_region) | GCP region (testbed bootstrap output regions.staging) | `string` | n/a | yes |
+| <a name="input_scope_profile"></a> [scope\_profile](#input\_scope\_profile) | IdP profile: egi-dev or ls-aai-dev | `string` | n/a | yes |
 | <a name="input_environment"></a> [environment](#input\_environment) | Environment name, used in resource names | `string` | `"onprem"` | no |
 | <a name="input_node_internal_ip"></a> [node\_internal\_ip](#input\_node\_internal\_ip) | Fixed node IP: Vault certificate SAN (VAULT\_SAN), database host and Vault address in the GitOps values | `string` | `"10.40.0.10"` | no |
 | <a name="input_public_ports"></a> [public\_ports](#input\_public\_ports) | TCP ports opened to the internet on the node (80: the Gateway in front of Rucio) | `list(string)` | <pre>[<br/>  "80"<br/>]</pre> | no |

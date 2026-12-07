@@ -45,12 +45,12 @@ Using this root for your own infrastructure: see the main README,
 
 | Name | Source | Version |
 | ---- | ------ | ------- |
-| <a name="module_fts_database"></a> [fts\_database](#module\_fts\_database) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/database-mysql | 65d026189fb6c2475a44d751b03d54821e2dffa3 |
-| <a name="module_kubernetes"></a> [kubernetes](#module\_kubernetes) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/kubernetes | 65d026189fb6c2475a44d751b03d54821e2dffa3 |
-| <a name="module_networking"></a> [networking](#module\_networking) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/networking | 65d026189fb6c2475a44d751b03d54821e2dffa3 |
-| <a name="module_rucio_database"></a> [rucio\_database](#module\_rucio\_database) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/database-postgres | 65d026189fb6c2475a44d751b03d54821e2dffa3 |
-| <a name="module_secrets"></a> [secrets](#module\_secrets) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/secrets | 65d026189fb6c2475a44d751b03d54821e2dffa3 |
-| <a name="module_validation_storage"></a> [validation\_storage](#module\_validation\_storage) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/validation-storage | 65d026189fb6c2475a44d751b03d54821e2dffa3 |
+| <a name="module_fts_database"></a> [fts\_database](#module\_fts\_database) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/database-mysql | f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a |
+| <a name="module_kubernetes"></a> [kubernetes](#module\_kubernetes) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/kubernetes | f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a |
+| <a name="module_networking"></a> [networking](#module\_networking) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/networking | f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a |
+| <a name="module_rucio_database"></a> [rucio\_database](#module\_rucio\_database) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/database-postgres | f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a |
+| <a name="module_secrets"></a> [secrets](#module\_secrets) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/secrets | f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a |
+| <a name="module_validation_storage"></a> [validation\_storage](#module\_validation\_storage) | git::https://github.com/RI-SCALE/dep-dlm-testbed.git//deploy/terraform/modules/validation-storage | f1fdeee62b5a1fa273dd603f9bc03d9ea3590a7a |
 
 ## Resources
 
